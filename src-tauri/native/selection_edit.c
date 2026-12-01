@@ -1,5 +1,5 @@
-// Capture only the selected range of the focused accessible control. AX targets
-// the retained element directly, avoiding clipboard changes and synthetic keys.
+// Accessible selections retain their control and range for in-place edits.
+// Selections recovered through Copy can only produce a clipboard result.
 #include <ApplicationServices/ApplicationServices.h>
 #include <stdlib.h>
 #include <string.h>
@@ -8,6 +8,8 @@ typedef struct {
     AXUIElementRef element;
     CFRange range;
     CFStringRef text;
+    pid_t host_pid;
+    bool clipboard_only;
 } HandySelection;
 
 static CFTypeRef attribute(AXUIElementRef element, CFStringRef key, CFTypeID type) {
@@ -64,6 +66,7 @@ HandySelection *handy_selection_capture_from(AXUIElementRef element) {
     HandySelection *snapshot = calloc(1, sizeof(HandySelection));
     if (!snapshot) { CFRelease(element); return NULL; }
     snapshot->element = element;
+    snapshot->host_pid = handy_frontmost_pid();
     AXValueRef range = (AXValueRef)attribute(element, kAXSelectedTextRangeAttribute, AXValueGetTypeID());
     bool valid_range = range && AXValueGetValue(range, kAXValueCFRangeType, &snapshot->range);
     if (!valid_range) snapshot->range = CFRangeMake(kCFNotFound, 0);
@@ -107,6 +110,27 @@ HandySelection *handy_rewrite_selection(AXUIElementRef original) {
     return selection;
 }
 
+extern CFStringRef handy_copy_selected_text(pid_t pid);
+
+// A copied selection has no reliable writable range. Its result is delivered
+// through the clipboard, including when the source is terminal scrollback.
+HandySelection *handy_capture_by_copy(AXUIElementRef original, pid_t host) {
+    if (!original || secure_editor(original) || host <= 0 || host != handy_frontmost_pid()) return NULL;
+    // A Chromium accessibility object can belong to a helper process. Copy
+    // goes to the original foreground application, which routes it to its editor.
+    AXUIElementRef current = handy_focused_editor();
+    if (!current) return NULL;
+    CFRelease(current);
+    HandySelection *snapshot = calloc(1, sizeof(*snapshot));
+    if (!snapshot) return NULL;
+    snapshot->text = handy_copy_selected_text(host);
+    if (!snapshot->text) { free(snapshot); return NULL; }
+    snapshot->host_pid = host;
+    snapshot->clipboard_only = true;
+    snapshot->range = CFRangeMake(kCFNotFound, 0);
+    return snapshot;
+}
+
 HandySelection *handy_selection_capture(void) {
     AXUIElementRef editor = handy_focused_editor();
     if (!editor) return NULL;
@@ -132,6 +156,8 @@ char *handy_selection_text(const HandySelection *snapshot) {
 void handy_selection_free_text(char *text) { free(text); }
 
 bool handy_selection_is_current(const HandySelection *snapshot) {
+    if (snapshot->host_pid != handy_frontmost_pid()) return false;
+    if (snapshot->clipboard_only) return true;
     HandySelection *current = handy_selection_capture();
     if (!current) return false;
     bool same = CFEqual(snapshot->element, current->element)
@@ -142,10 +168,22 @@ bool handy_selection_is_current(const HandySelection *snapshot) {
     return same;
 }
 
+// A range can disappear between recording and transcription. Recover only
+// if Copy still returns exactly the source the user originally selected.
+bool handy_selection_prepare(HandySelection *snapshot, bool allow_copy) {
+    if (handy_selection_is_current(snapshot)) return true;
+    if (!allow_copy || snapshot->clipboard_only) return false;
+    HandySelection *copied = handy_capture_by_copy(snapshot->element, snapshot->host_pid);
+    bool matches = copied && CFEqual(snapshot->text, copied->text);
+    handy_selection_drop(copied);
+    if (matches) snapshot->clipboard_only = true;
+    return matches;
+}
+
 bool handy_selection_replace(const HandySelection *snapshot, const char *replacement) {
     // Some editors expose the selection as text only. It can be rewritten
     // for the clipboard, but identical text can occur in multiple ranges.
-    if (snapshot->range.location == kCFNotFound || !handy_selection_is_current(snapshot)) return false;
+    if (snapshot->clipboard_only || snapshot->range.location == kCFNotFound || !handy_selection_is_current(snapshot)) return false;
 
     CFStringRef value = CFStringCreateWithCString(NULL, replacement, kCFStringEncodingUTF8);
     if (!value) return false;

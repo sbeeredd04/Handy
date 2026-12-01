@@ -1,0 +1,11 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Revise selected text by voice"
+description = "Combine the explicitly selected text with the dictated instruction and replace only that selection."
+verify = "Only the selected sentence is replaced with its revision. The spoken directive does not replace the sentence verbatim."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "medium"
+refine = true

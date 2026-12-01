@@ -1,0 +1,11 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Paste a previous result after a dictation failure"
+description = "Paste the latest completed transcription into the focused field with a choice of original or post-processed text."
+verify = "The first invocation chosen as original inserts the original text; choosing processed inserts its matching rewrite. Neither requires opening history or manually copying from the tray."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "medium"
+refine = true

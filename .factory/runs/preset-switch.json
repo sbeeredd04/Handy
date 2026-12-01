@@ -1,0 +1,125 @@
+{
+  "attempts": 0,
+  "base_sha": "e95d488805ed95268f5f0e7482b806c4d9851d51",
+  "branch": "codex/preset-switch",
+  "budget": {
+    "max_attempts": 3
+  },
+  "claim": {
+    "lease_until": "2026-12-01T12:40:19Z",
+    "session": "factory-handy-20261201"
+  },
+  "history": [
+    {
+      "at": "2026-12-01T11:30:38Z",
+      "detail": {
+        "base_sha": "e95d488805ed95268f5f0e7482b806c4d9851d51",
+        "branch": "codex/preset-switch"
+      },
+      "event": "created",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-01T11:30:39Z",
+      "detail": {
+        "previous": null,
+        "session": "factory-handy-20261201"
+      },
+      "event": "claimed",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-01T11:30:39Z",
+      "detail": {
+        "from": "ground",
+        "note": null
+      },
+      "event": "advanced",
+      "phase": "intake"
+    },
+    {
+      "at": "2026-12-01T11:30:40Z",
+      "detail": {
+        "from": "intake",
+        "note": "Reviewed acceptance examples frozen"
+      },
+      "event": "advanced",
+      "phase": "plan"
+    },
+    {
+      "at": "2026-12-01T11:32:17Z",
+      "detail": {
+        "computed": "high",
+        "previous": "low",
+        "reasons": [
+          "protected path .factory/overrides.toml matches .factory/overrides.toml",
+          "54505 lines changed in 394 files, more than tier.high_lines 600"
+        ],
+        "stored": "high"
+      },
+      "event": "tier",
+      "phase": "plan"
+    },
+    {
+      "at": "2026-12-01T11:32:17Z",
+      "detail": {
+        "from": "plan",
+        "note": null
+      },
+      "event": "advanced",
+      "phase": "parked"
+    },
+    {
+      "at": "2026-12-01T11:32:17Z",
+      "detail": {
+        "answer": "User confirmed on December 1: “fork and then implement and run since you have computer use you can run the app and test and verificaitons form the software factory.”",
+        "from": "parked",
+        "note": null
+      },
+      "event": "advanced",
+      "phase": "ground"
+    },
+    {
+      "at": "2026-12-01T11:32:17Z",
+      "detail": {
+        "from": "ground",
+        "note": "Scope and phased fork-first build already explicitly approved."
+      },
+      "event": "advanced",
+      "phase": "plan"
+    },
+    {
+      "at": "2026-12-01T11:32:17Z",
+      "detail": {
+        "from": "plan",
+        "note": "Bind preset shortcuts and track per-recording overrides. Verify per-preset launch, change before paste, cancel, and session reset."
+      },
+      "event": "advanced",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-01T11:40:19Z",
+      "detail": {
+        "previous": null,
+        "session": "factory-handy-20261201"
+      },
+      "event": "renewed",
+      "phase": "build"
+    },
+    {
+      "at": "2026-12-01T11:40:19Z",
+      "detail": {
+        "from": "build",
+        "note": "Fork implementation present. Independent verification and review in progress."
+      },
+      "event": "advanced",
+      "phase": "verify"
+    }
+  ],
+  "intent_version": 4,
+  "phase": "verify",
+  "question": null,
+  "schema": 1,
+  "ticket": "preset-switch",
+  "tier": "high"
+}

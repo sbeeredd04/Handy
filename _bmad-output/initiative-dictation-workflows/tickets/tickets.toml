@@ -1,0 +1,28 @@
+[[epic]]
+id = 1
+slug = "epic-prompt-test"
+title = "Try a prompt before dictating"
+description = "Check a real completion using an editable sample and the selected provider, model and prompt."
+covers = ["R1"]
+
+[[epic]]
+id = 2
+slug = "epic-preset-switch"
+title = "Choose how each recording is processed"
+description = "Launch dictation with a preset shortcut or change the current recording’s preset before insertion."
+covers = ["R2"]
+
+[[epic]]
+id = 3
+slug = "epic-selection-edit"
+title = "Revise selected text by voice"
+description = "Combine the explicitly selected text with the dictated instruction and replace only that selection."
+covers = ["R3"]
+
+[[epic]]
+id = 4
+slug = "epic-transcript-recovery"
+title = "Paste a previous result after a dictation failure"
+description = "Paste the latest completed transcription into the focused field with a choice of original or post-processed text."
+covers = ["R4"]
+

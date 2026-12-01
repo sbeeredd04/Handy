@@ -1,0 +1,11 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Choose how each recording is processed"
+description = "Launch dictation with a preset shortcut or change the current recording’s preset before insertion."
+verify = "Each recording uses its assigned preset and inserts once at the destination."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "medium"
+refine = true

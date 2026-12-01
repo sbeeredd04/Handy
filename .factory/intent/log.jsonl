@@ -1,0 +1,7 @@
+{"at": "2026-12-01T11:29:05Z", "id": "I1", "source": "developer", "status": "active", "supersedes": [], "text": "Preserve the user's choice of post-processing provider and model.", "type": "principle"}
+{"at": "2026-12-01T11:29:06Z", "id": "I2", "source": "developer", "status": "active", "supersedes": [], "text": "Verify each workflow through Handy itself.", "type": "principle"}
+{"at": "2026-12-01T11:29:06Z", "id": "I3", "source": "developer", "status": "active", "supersedes": [], "text": "Keep upstream contributions independently reviewable.", "type": "principle"}
+{"at": "2026-12-01T11:30:38Z", "id": "I4", "source": "intake", "status": "active", "supersedes": [], "text": "prompt-test: Check a real completion using an editable sample and the selected provider, model and prompt.", "type": "spec"}
+{"at": "2026-12-01T11:30:39Z", "id": "I5", "source": "intake", "status": "active", "supersedes": [], "text": "preset-switch: Launch dictation with a preset shortcut or change the current recording’s preset before insertion.", "type": "spec"}
+{"at": "2026-12-01T11:30:41Z", "id": "I6", "source": "intake", "status": "active", "supersedes": [], "text": "selection-edit: Combine the explicitly selected text with the dictated instruction and replace only that selection.", "type": "spec"}
+{"at": "2026-12-01T11:30:42Z", "id": "I7", "source": "intake", "status": "active", "supersedes": [], "text": "transcript-recovery: Paste the latest completed transcription into the focused field with a choice of original or post-processed text.", "type": "spec"}

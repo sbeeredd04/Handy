@@ -1,0 +1,8 @@
+{
+  "files": {
+    "examples/accept-both-versions.md": "0b2ea63c004d95299ac09004a4b4750af79f11c2bc19c954d076f75ebd646af2",
+    "examples/accept-failed-next.md": "f4574931dd962fa2c749ef9184e7bca9ca890c99b38da7e2883adfc06de75041",
+    "examples/reject-empty-history.md": "b9a543872f12f65f8e845c4a9469b89bd675127f05a97fdb2cdcbfa0a1eda727"
+  },
+  "schema": 1
+}

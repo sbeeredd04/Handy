@@ -1,0 +1,8 @@
+{
+  "files": {
+    "examples/accept-shortcut.md": "e302d1e6b0b2f26377c9eea28bdf8f187fa07ff678936fb6860a86219f51b72b",
+    "examples/accept-switch.md": "21b3a325a7edcbb4f8921471f3c0cb33c69dabfb638c307111ee98010daff9cb",
+    "examples/reject-cancel.md": "677096b92362751cb4907f2ed59cd2d79f0e0df381168d5021f64207a6c9eb3c"
+  },
+  "schema": 1
+}

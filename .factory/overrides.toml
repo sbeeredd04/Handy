@@ -1,0 +1,10 @@
+# Project overrides for the Software Factory (SPINE AD-5).
+# This file belongs to the project. Setup creates it once and never rewrites it.
+# Set any key from the plugin's defaults.toml; tables merge key by key, other values replace.
+# [checks]
+# test = ["python3 -m pytest -q"]
+# lint = []
+
+[checks]
+test = ["cargo test --manifest-path src-tauri/Cargo.toml --lib", "bun run test:playwright", "bun run test:keyboard"]
+lint = ["bun run lint", "bun run check:translations", "cargo fmt --manifest-path src-tauri/Cargo.toml -- --check", "cargo clippy --manifest-path src-tauri/Cargo.toml --lib"]

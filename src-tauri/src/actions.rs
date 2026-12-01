@@ -122,14 +122,20 @@ struct RecordingPreset {
 impl RecordingPreset {
     fn new(session: u64, binding: String, _enabled: bool) -> Self {
         let edit_target = crate::selection_edit::capture_for_binding(&binding);
+        #[cfg(target_os = "macos")]
+        let editor = (_enabled && edit_target.is_none())
+            .then(crate::selection_edit::FocusedEditor::capture)
+            .flatten();
+        // Snapshot the highlighted range before opening the picker. Only a
+        // recording that finishes in Rewrite mode can use it for output.
+        #[cfg(target_os = "macos")]
+        let edit_target = edit_target.or_else(|| editor.as_ref()?.selected_range().map(Ok));
         Self {
             session,
             binding,
             edit_target,
             #[cfg(target_os = "macos")]
-            editor: _enabled
-                .then(crate::selection_edit::FocusedEditor::capture)
-                .flatten(),
+            editor,
         }
     }
 }
@@ -163,14 +169,12 @@ pub(crate) fn switch_recording_preset(app: &AppHandle, session: u64, binding: &s
                 preset.binding = binding.to_owned();
                 #[cfg(target_os = "macos")]
                 {
-                    preset.edit_target = if binding == "prompt:rewrite_selected_text" {
-                        Some(match &preset.editor {
+                    if binding == "prompt:rewrite_selected_text" && preset.edit_target.is_none() {
+                        preset.edit_target = Some(match &preset.editor {
                             Some(editor) => editor.selection(),
-                            None => crate::selection_edit::Target::capture(),
-                        })
-                    } else {
-                        None
-                    };
+                            None => Err("No editor was focused when recording started.".into()),
+                        });
+                    }
                 }
             }
             _ => return,

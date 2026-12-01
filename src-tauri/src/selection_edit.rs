@@ -124,6 +124,7 @@ mod native {
         fn AXIsProcessTrusted() -> u8;
         fn handy_focused_editor() -> *mut c_void;
         fn handy_editor_drop(editor: *mut c_void);
+        fn handy_selection_capture_from(editor: *mut c_void) -> *mut c_void;
         fn handy_rewrite_selection(editor: *mut c_void) -> *mut c_void;
 
         fn handy_selection_drop(target: *mut c_void);
@@ -132,8 +133,6 @@ mod native {
         fn handy_selection_is_current(target: *mut c_void) -> bool;
         fn handy_selection_replace(target: *mut c_void, replacement: *const c_char) -> bool;
     }
-    // Keep only the control identity while recording. Read selected text only
-    // when the user explicitly chooses the rewrite action.
     pub(crate) struct FocusedEditor(NonNull<c_void>);
     unsafe impl Send for FocusedEditor {}
     impl FocusedEditor {
@@ -142,6 +141,13 @@ mod native {
                 return None;
             }
             NonNull::new(unsafe { handy_focused_editor() }).map(Self)
+        }
+        pub fn selected_range(&self) -> Option<Target> {
+            if crate::secure_input::is_enabled_now() {
+                return None;
+            }
+            let raw = unsafe { handy_selection_capture_from(self.0.as_ptr()) };
+            NonNull::new(raw).and_then(|handle| Target::from_handle(handle.as_ptr()).ok())
         }
         pub fn selection(&self) -> Result<Target, String> {
             if crate::secure_input::is_enabled_now() {

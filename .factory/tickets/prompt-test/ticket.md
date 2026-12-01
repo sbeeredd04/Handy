@@ -25,7 +25,7 @@ Check a real completion using an editable sample and the selected provider, mode
 
 **Then** The panel shows the actual model reply. No sample or reply is pasted into another app or added to dictation history.
 
-   Example: `examples/accept-completion.md`
+Example: `examples/accept-completion.md`
 
 2. **Given** Use a local endpoint without a listening provider.
 
@@ -33,5 +33,4 @@ Check a real completion using an editable sample and the selected provider, mode
 
 **Then** The test reports failure without presenting the input transcript as a successful completion.
 
-   Example: `examples/reject-provider-failure.md`
-
+Example: `examples/reject-provider-failure.md`

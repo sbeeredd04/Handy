@@ -25,7 +25,7 @@ Launch dictation with a preset shortcut or change the current recording’s pres
 
 **Then** Each recording uses its assigned preset and inserts once at the destination.
 
-   Example: `examples/accept-shortcut.md`
+Example: `examples/accept-shortcut.md`
 
 2. **Given** Start dictation with Cleanup. Keep the scratch document focused.
 
@@ -33,7 +33,7 @@ Launch dictation with a preset shortcut or change the current recording’s pres
 
 **Then** Only the final chosen preset processes the recording. The next recording still uses its own chosen default.
 
-   Example: `examples/accept-switch.md`
+Example: `examples/accept-switch.md`
 
 3. **Given** Start recording and change its preset.
 
@@ -41,5 +41,4 @@ Launch dictation with a preset shortcut or change the current recording’s pres
 
 **Then** The scratch document is unchanged and the cancelled choice does not leak into the next session.
 
-   Example: `examples/reject-cancel.md`
-
+Example: `examples/reject-cancel.md`

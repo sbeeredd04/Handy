@@ -25,7 +25,7 @@ Combine the explicitly selected text with the dictated instruction and replace o
 
 **Then** Only the selected sentence is replaced with its revision. The spoken directive does not replace the sentence verbatim.
 
-   Example: `examples/accept-replacement.md`
+Example: `examples/accept-replacement.md`
 
 2. **Given** Select a sentence and configure an unavailable post-processing provider.
 
@@ -33,5 +33,4 @@ Combine the explicitly selected text with the dictated instruction and replace o
 
 **Then** The original selected sentence survives. An error is distinguishable from a successful rewrite.
 
-   Example: `examples/reject-failure.md`
-
+Example: `examples/reject-failure.md`

@@ -25,7 +25,7 @@ Paste the latest completed transcription into the focused field with a choice of
 
 **Then** The first invocation chosen as original inserts the original text; choosing processed inserts its matching rewrite. Neither requires opening history or manually copying from the tray.
 
-   Example: `examples/accept-both-versions.md`
+Example: `examples/accept-both-versions.md`
 
 2. **Given** Complete a raw-only transcription. Follow it with a failed or empty recognition.
 
@@ -33,7 +33,7 @@ Paste the latest completed transcription into the focused field with a choice of
 
 **Then** The last completed nonempty transcription can still be pasted. A missing processed version is handled without returning a different entry’s rewrite.
 
-   Example: `examples/accept-failed-next.md`
+Example: `examples/accept-failed-next.md`
 
 3. **Given** Start with no recoverable completed entry.
 
@@ -41,5 +41,4 @@ Paste the latest completed transcription into the focused field with a choice of
 
 **Then** The field stays intact and no stale clipboard text is pasted.
 
-   Example: `examples/reject-empty-history.md`
-
+Example: `examples/reject-empty-history.md`

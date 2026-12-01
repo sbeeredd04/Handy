@@ -34,13 +34,24 @@ static bool secure_editor(AXUIElementRef element) {
 
 }
 
+extern pid_t handy_frontmost_pid(void);
+
 AXUIElementRef handy_focused_editor(void) {
     AXUIElementRef system = AXUIElementCreateSystemWide();
     if (!system) return NULL;
     AXUIElementRef element = (AXUIElementRef)attribute(system,
         kAXFocusedUIElementAttribute, AXUIElementGetTypeID());
     CFRelease(system);
-    if (!element) return NULL;
+    if (!element) {
+        pid_t pid = handy_frontmost_pid();
+        if (pid <= 0) return NULL;
+        AXUIElementRef app = AXUIElementCreateApplication(pid);
+        if (!app) return NULL;
+        element = (AXUIElementRef)attribute(app, kAXFocusedUIElementAttribute, AXUIElementGetTypeID());
+        // Keep the app as an anchor until the user explicitly chooses Rewrite.
+        if (!element) return app;
+        CFRelease(app);
+    }
     if (secure_editor(element)) { CFRelease(element); return NULL; }
     return element;
 }
@@ -48,7 +59,7 @@ AXUIElementRef handy_focused_editor(void) {
 void handy_editor_drop(AXUIElementRef element) { CFRelease(element); }
 
 HandySelection *handy_selection_capture_from(AXUIElementRef element) {
-    if (!element) return NULL;
+    if (!element || secure_editor(element)) return NULL;
     CFRetain(element);
     HandySelection *snapshot = calloc(1, sizeof(HandySelection));
     if (!snapshot) { CFRelease(element); return NULL; }
@@ -83,15 +94,14 @@ HandySelection *handy_rewrite_selection(AXUIElementRef original) {
     HandySelection *selection = handy_selection_capture_from(original);
     if (selection) return selection;
     pid_t pid = 0;
-    if (AXUIElementGetPid(original, &pid) != kAXErrorSuccess || pid <= 0) return NULL;
+    if (AXUIElementGetPid(original, &pid) != kAXErrorSuccess || pid != handy_frontmost_pid() || pid <= 0) return NULL;
     AXUIElementRef app = AXUIElementCreateApplication(pid);
     if (!app) return NULL;
-    if (AXUIElementSetAttributeValue(app, CFSTR("AXManualAccessibility"), kCFBooleanTrue) == kAXErrorSuccess) {
-        AXUIElementRef editor = (AXUIElementRef)attribute(app, kAXFocusedUIElementAttribute, AXUIElementGetTypeID());
-        if (editor) {
-            if (!secure_editor(editor)) selection = handy_selection_capture_from(editor);
-            CFRelease(editor);
-        }
+    AXUIElementSetAttributeValue(app, CFSTR("AXManualAccessibility"), kCFBooleanTrue);
+    AXUIElementRef editor = (AXUIElementRef)attribute(app, kAXFocusedUIElementAttribute, AXUIElementGetTypeID());
+    if (editor) {
+        selection = handy_selection_capture_from(editor);
+        CFRelease(editor);
     }
     CFRelease(app);
     return selection;

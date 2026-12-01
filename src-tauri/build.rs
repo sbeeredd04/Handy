@@ -2,8 +2,10 @@ fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
         println!("cargo:rerun-if-changed=native/overlay_panel.m");
         println!("cargo:rerun-if-changed=native/selection_edit.c");
+        println!("cargo:rerun-if-changed=native/frontmost_application.m");
         cc::Build::new()
             .file("native/selection_edit.c")
+            .file("native/frontmost_application.m")
             .compile("handy_selection");
         println!("cargo:rustc-link-lib=framework=ApplicationServices");
         cc::Build::new()

@@ -9,9 +9,17 @@ static CFMutableStringRef document;
 static CFRange selected;
 static AXUIElementRef editor;
 static bool secure;
+static bool tree_hidden;
+static bool app_focus_only;
+static pid_t foreground_pid;
+pid_t handy_frontmost_pid(void) { return foreground_pid; }
 
 static AXError read_attribute(AXUIElementRef element, CFStringRef key, CFTypeRef *out) {
     if (CFEqual(key, kAXFocusedUIElementAttribute)) {
+        pid_t pid = 0;
+        if (tree_hidden || (app_focus_only &&
+            (AXUIElementGetPid(element, &pid) != kAXErrorSuccess || pid != getpid())))
+            return kAXErrorNoValue;
         *out = CFRetain(editor);
     } else if (element != editor) {
         return kAXErrorInvalidUIElement;
@@ -28,6 +36,10 @@ static AXError read_attribute(AXUIElementRef element, CFStringRef key, CFTypeRef
 }
 
 static AXError write_attribute(AXUIElementRef element, CFStringRef key, CFTypeRef value) {
+    if (CFEqual(key, CFSTR("AXManualAccessibility"))) {
+        tree_hidden = false;
+        return kAXErrorAttributeUnsupported;
+    }
     assert(element == editor && CFEqual(key, kAXSelectedTextAttribute));
     CFStringReplace(document, selected, (CFStringRef)value);
     return kAXErrorSuccess;
@@ -38,10 +50,21 @@ static AXError write_attribute(AXUIElementRef element, CFStringRef key, CFTypeRe
 #include "../../native/selection_edit.c"
 
 int main(void) {
-    editor = AXUIElementCreateApplication(getpid());
+    editor = AXUIElementCreateApplication(getppid());
+    foreground_pid = getpid();
     document = CFStringCreateMutableCopy(NULL, 0, CFSTR("Tuesday. Meet Tuesday afternoon."));
     selected = CFRangeMake(14, 7);
-    HandySelection *target = handy_selection_capture_from(editor);
+    tree_hidden = true;
+    app_focus_only = true;
+    AXUIElementRef anchor = handy_focused_editor();
+    assert(anchor);
+    pid_t owner = 0;
+    assert(AXUIElementGetPid(anchor, &owner) == kAXErrorSuccess && owner == foreground_pid);
+    foreground_pid = getppid();
+    assert(!handy_rewrite_selection(anchor));
+    foreground_pid = getpid();
+    HandySelection *target = handy_rewrite_selection(anchor);
+    handy_editor_drop(anchor);
     assert(target && CFEqual(target->text, CFSTR("Tuesday")));
     selected.location = 0;
     assert(!handy_selection_replace(target, "Friday"));

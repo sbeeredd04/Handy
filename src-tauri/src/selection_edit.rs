@@ -135,11 +135,16 @@ mod native {
     pub(crate) struct FocusedEditor(NonNull<c_void>);
     unsafe impl Send for FocusedEditor {}
     impl FocusedEditor {
-        pub fn capture() -> Option<Self> {
+        pub fn capture() -> Result<Self, String> {
             if crate::secure_input::is_enabled_now() {
-                return None;
+                return Err("Secure input is active.".into());
             }
-            NonNull::new(unsafe { handy_focused_editor() }).map(Self)
+            if unsafe { AXIsProcessTrusted() } == 0 {
+                return Err("Allow Handy in System Settings → Privacy & Security → Accessibility, then select the text and try again.".into());
+            }
+            NonNull::new(unsafe { handy_focused_editor() })
+                .map(Self)
+                .ok_or_else(|| "Select editable text in the frontmost app before recording.".into())
         }
         pub fn selected_range(&self) -> Option<Target> {
             if crate::secure_input::is_enabled_now() {
@@ -179,10 +184,7 @@ mod native {
             if crate::secure_input::is_enabled_now() {
                 return Err("Secure input is active.".into());
             }
-            match FocusedEditor::capture() {
-                Some(editor) => editor.selection(),
-                None => Self::from_handle(std::ptr::null_mut()),
-            }
+            FocusedEditor::capture()?.selection()
         }
         fn from_handle(raw_handle: *mut c_void) -> Result<Self, String> {
             if raw_handle.is_null() && unsafe { AXIsProcessTrusted() } == 0 {

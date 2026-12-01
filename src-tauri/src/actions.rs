@@ -25,7 +25,7 @@ use std::future::Future;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 use tauri_specta::Event;
 
 /// How a dictation ended.
@@ -156,6 +156,7 @@ pub(crate) fn switch_recording_preset(app: &AppHandle, session: u64, binding: &s
             _ => return,
         }
     }
+    let _ = app.emit_to("recording_overlay", "recording-preset-changed", ());
     crate::tray::rebuild_tray_menu(app);
 }
 

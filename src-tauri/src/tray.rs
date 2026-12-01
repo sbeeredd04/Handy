@@ -95,6 +95,17 @@ fn preset_menu(
     Ok(menu)
 }
 
+/// Name of the prompt that will run when this recording stops.
+#[tauri::command]
+#[specta::specta]
+pub fn recording_prompt_name(app: AppHandle) -> Option<String> {
+    let (_, active, presets) = recording_choices(&settings::get_settings(&app))?;
+    presets
+        .into_iter()
+        .find(|(id, _)| id == &active)
+        .map(|(_, name)| name)
+}
+
 #[tauri::command]
 #[specta::specta]
 pub async fn show_recording_preset_menu(app: AppHandle) -> Result<(), String> {

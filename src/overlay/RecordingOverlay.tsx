@@ -45,6 +45,7 @@ const NOTICE_PILL_CHROME = 49;
 
 const RecordingOverlay: React.FC = () => {
   const { t } = useTranslation();
+  const [promptName, setPromptName] = useState<string | null>(null);
   const [presetsEnabled, setPresetsEnabled] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [state, setState] = useState<OverlayState>("recording");
@@ -95,6 +96,16 @@ const RecordingOverlay: React.FC = () => {
 
   useEffect(() => {
     const setupEventListeners = async () => {
+      let presetRequest = 0;
+      const refreshPreset = async () => {
+        const request = ++presetRequest;
+        const name = await commands.recordingPromptName();
+        if (request === presetRequest) setPromptName(name);
+      };
+      const unlistenPreset = await listen(
+        "recording-preset-changed",
+        refreshPreset,
+      );
       const unlistenNotice = await listen<Notice>("overlay-notice", (event) => {
         clearTimeout(fadeTimerRef.current);
         setNotice(event.payload);
@@ -108,6 +119,7 @@ const RecordingOverlay: React.FC = () => {
         // recording-ready while the awaits below are in flight; resetting after
         // them would overwrite that event and leave the overlay stuck arming.
         if (overlayState === "recording" || overlayState === "streaming") {
+          void refreshPreset();
           setCaptureReady(false);
           smoothedLevelsRef.current = Array(16).fill(0);
           setLevels(Array(WAVE_BARS).fill(0));
@@ -206,6 +218,7 @@ const RecordingOverlay: React.FC = () => {
       );
 
       return () => {
+        unlistenPreset();
         unlistenNotice();
         unlistenShow();
         unlistenHide();
@@ -219,7 +232,10 @@ const RecordingOverlay: React.FC = () => {
       };
     };
 
-    setupEventListeners();
+    const cleanup = setupEventListeners();
+    return () => {
+      void cleanup.then((unlisten) => unlisten());
+    };
   }, []);
 
   // Elapsed capture timer starts only once microphone samples are flowing.
@@ -314,6 +330,7 @@ const RecordingOverlay: React.FC = () => {
 
   // dot (left) | waveform (center) | timer + cancel (right) — same structure for
   // pill & panel, so the Live morph is a pure width change.
+  const presetLabel = promptName || t("tray.plainDictation");
   const listeningRow = (showTimer: boolean, showCancel: boolean) => (
     <div className="sbase">
       <div className="sbase-l">
@@ -322,12 +339,13 @@ const RecordingOverlay: React.FC = () => {
             type="button"
             className="preset-trigger"
             aria-haspopup="menu"
-            title={t("tray.recordingPreset")}
-            aria-label={t("tray.recordingPreset")}
+            title={presetLabel}
+            aria-label={`${t("tray.recordingPreset")} — ${presetLabel}`}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => void commands.showRecordingPresetMenu()}
           >
             <span className={`sdot ${captureReady ? "ready" : "arming"}`} />
+            <span className="preset-name">{presetLabel}</span>
             <svg width="8" height="6" viewBox="0 0 8 6" aria-hidden="true">
               <path
                 d="m1 1 3 3 3-3"

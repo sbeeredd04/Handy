@@ -727,6 +727,7 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_post_process_model_setting,
             shortcut::set_post_process_provider,
             selection_edit::preview_selection_edit,
+            tray::recording_prompt_name,
             tray::show_recording_preset_menu,
             actions::test_post_process_prompt,
             shortcut::fetch_post_process_models,

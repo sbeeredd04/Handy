@@ -5,9 +5,12 @@ test("recording pill opens the preset picker only while listening", async ({
 }) => {
   let opened = 0;
   await page.exposeFunction("openPicker", () => opened++);
+  await page.setViewportSize({ width: 266, height: 110 });
   await page.addInitScript(() => {
     const callbacks = new Map<number, (event: { payload: string }) => void>();
+    let name: string | null = null;
     Object.assign(window, {
+      __TAURI_EVENT_PLUGIN_INTERNALS__: { unregisterListener() {} },
       __TAURI_INTERNALS__: {
         transformCallback(fn: (event: { payload: string }) => void) {
           const id = callbacks.size + 1;
@@ -15,6 +18,16 @@ test("recording pill opens the preset picker only while listening", async ({
           return id;
         },
         invoke(command: string, args: { event: string; handler: number }) {
+          if (command === "recording_prompt_name") return Promise.resolve(name);
+          if (
+            command === "plugin:event|listen" &&
+            args.event === "recording-preset-changed"
+          ) {
+            window.addEventListener("test-preset", () => {
+              name = "AI Agent Prompt";
+              callbacks.get(args.handler)?.({ payload: "" });
+            });
+          }
           if (command === "get_app_settings")
             return Promise.resolve({
               post_process_enabled: true,
@@ -40,7 +53,7 @@ test("recording pill opens the preset picker only while listening", async ({
     });
   });
   await page.goto("/src/overlay/index.html");
-  const picker = page.getByRole("button", { name: "Use for This Recording" });
+  const picker = page.getByRole("button", { name: /Use for This Recording/ });
   await expect(async () => {
     await page.evaluate(() =>
       window.dispatchEvent(
@@ -49,8 +62,25 @@ test("recording pill opens the preset picker only while listening", async ({
     );
     await expect(picker).toBeVisible({ timeout: 300 });
   }).toPass({ timeout: 5000 });
+  await expect(picker).toHaveText("Plain Dictation");
   await picker.click();
   await expect.poll(() => opened).toBe(1);
+  await page.evaluate(() => window.dispatchEvent(new Event("test-preset")));
+  await expect(picker).toHaveText("AI Agent Prompt");
+  await expect
+    .poll(() =>
+      page
+        .locator(".preset-name")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+    )
+    .toBe(true);
+
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new CustomEvent("test-overlay", { detail: "streaming" }),
+    ),
+  );
+  await expect(picker).toHaveText("AI Agent Prompt");
   await page.evaluate(() =>
     window.dispatchEvent(
       new CustomEvent("test-overlay", { detail: "processing" }),

@@ -308,6 +308,12 @@ async previewSelectionEdit(source: string, instruction: string) : Promise<Result
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Name of the prompt that will run when this recording stops.
+ */
+async recordingPromptName() : Promise<string | null> {
+    return await TAURI_INVOKE("recording_prompt_name");
+},
 async showRecordingPresetMenu() : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("show_recording_preset_menu") };

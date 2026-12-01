@@ -297,6 +297,19 @@
   align-items: center;
   justify-self: start;
 }
+.preset-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 2px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.preset-trigger:hover {
+  opacity: 0.8;
+}
 .sbase-r {
   display: flex;
   align-items: center;

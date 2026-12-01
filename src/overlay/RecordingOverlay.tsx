@@ -45,6 +45,7 @@ const NOTICE_PILL_CHROME = 49;
 
 const RecordingOverlay: React.FC = () => {
   const { t } = useTranslation();
+  const [presetsEnabled, setPresetsEnabled] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [state, setState] = useState<OverlayState>("recording");
   // `Stream::play()` returning does not mean hardware callbacks are flowing.
@@ -119,6 +120,7 @@ const RecordingOverlay: React.FC = () => {
         try {
           const settings = await commands.getAppSettings();
           if (settings.status === "ok") {
+            setPresetsEnabled(settings.data.post_process_enabled === true);
             setPosition(
               settings.data.overlay_position === "top" ? "top" : "bottom",
             );
@@ -315,7 +317,29 @@ const RecordingOverlay: React.FC = () => {
   const listeningRow = (showTimer: boolean, showCancel: boolean) => (
     <div className="sbase">
       <div className="sbase-l">
-        <span className={`sdot ${captureReady ? "ready" : "arming"}`} />
+        {presetsEnabled ? (
+          <button
+            type="button"
+            className="preset-trigger"
+            aria-haspopup="menu"
+            title={t("tray.recordingPreset")}
+            aria-label={t("tray.recordingPreset")}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => void commands.showRecordingPresetMenu()}
+          >
+            <span className={`sdot ${captureReady ? "ready" : "arming"}`} />
+            <svg width="8" height="6" viewBox="0 0 8 6" aria-hidden="true">
+              <path
+                d="m1 1 3 3 3-3"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.3"
+              />
+            </svg>
+          </button>
+        ) : (
+          <span className={`sdot ${captureReady ? "ready" : "arming"}`} />
+        )}
       </div>
       {waveform}
       <div className="sbase-r">

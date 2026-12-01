@@ -315,13 +315,6 @@ fn initialize_core_logic(app_handle: &AppHandle) {
             "copy_last_transcript" => {
                 tray::copy_last_transcript(app);
             }
-            id if id.starts_with("recording_preset:") => {
-                if let Some((session, binding)) = id["recording_preset:".len()..].split_once(':') {
-                    if let Ok(session) = session.parse() {
-                        actions::switch_recording_preset(app, session, binding);
-                    }
-                }
-            }
             "unload_model" => {
                 let transcription_manager = app.state::<Arc<TranscriptionManager>>();
                 if !transcription_manager.is_model_loaded() {
@@ -734,6 +727,7 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_post_process_model_setting,
             shortcut::set_post_process_provider,
             selection_edit::preview_selection_edit,
+            tray::show_recording_preset_menu,
             actions::test_post_process_prompt,
             shortcut::fetch_post_process_models,
             shortcut::add_post_process_prompt,
@@ -859,6 +853,18 @@ pub fn run(cli_args: CliArgs) {
 
     #[allow(unused_mut)]
     let mut builder = tauri::Builder::default()
+        .on_menu_event(|app, event| {
+            if let Some((session, binding)) = event
+                .id
+                .as_ref()
+                .strip_prefix("recording_preset:")
+                .and_then(|id| id.split_once(':'))
+            {
+                if let Ok(session) = session.parse() {
+                    actions::switch_recording_preset(app, session, binding);
+                }
+            }
+        })
         .device_event_filter(tauri::DeviceEventFilter::Always)
         .plugin(tauri_plugin_dialog::init())
         .plugin(

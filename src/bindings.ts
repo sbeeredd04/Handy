@@ -308,6 +308,14 @@ async previewSelectionEdit(source: string, instruction: string) : Promise<Result
     else return { status: "error", error: e  as any };
 }
 },
+async showRecordingPresetMenu() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("show_recording_preset_menu") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async testPostProcessPrompt(sample: string) : Promise<Result<string, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("test_post_process_prompt", { sample }) };

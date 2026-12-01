@@ -18,6 +18,16 @@ test("recording pill opens the preset picker only while listening", async ({
           return id;
         },
         invoke(command: string, args: { event: string; handler: number }) {
+          if (
+            command === "plugin:event|listen" &&
+            ["overlay-notice", "stream-text-event"].includes(args.event)
+          ) {
+            window.addEventListener(args.event, (event) =>
+              callbacks.get(args.handler)?.({
+                payload: (event as CustomEvent).detail,
+              }),
+            );
+          }
           if (command === "recording_prompt_name") return Promise.resolve(name);
           if (
             command === "plugin:event|listen" &&
@@ -96,4 +106,26 @@ test("recording pill opens the preset picker only while listening", async ({
   });
   await expect(page.locator(".scard.compact .sdot")).toBeVisible();
   await expect(picker).toHaveCount(0);
+  await page.evaluate(() => {
+    window.dispatchEvent(
+      new CustomEvent("stream-text-event", {
+        detail: { committed: "Improve this prompt", tentative: "" },
+      }),
+    );
+    window.dispatchEvent(
+      new CustomEvent("overlay-notice", {
+        detail: {
+          code: "SelectionEditFailed",
+          source: "dictation",
+          level: "error",
+          detail: "Could not read the selection.",
+        },
+      }),
+    );
+    window.dispatchEvent(
+      new CustomEvent("test-overlay", { detail: "live_notice" }),
+    );
+  });
+  await expect(page.getByText("Could not read the selection.")).toBeVisible();
+  await expect(page.getByText("Improve this prompt")).toHaveCount(0);
 });

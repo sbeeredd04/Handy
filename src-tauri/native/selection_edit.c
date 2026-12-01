@@ -51,7 +51,12 @@ HandySelection *handy_selection_capture_from(AXUIElementRef element) {
     snapshot->element = element;
     AXValueRef range = (AXValueRef)attribute(element, kAXSelectedTextRangeAttribute, AXValueGetTypeID());
     bool valid_range = range && AXValueGetValue(range, kAXValueCFRangeType, &snapshot->range);
+    if (!valid_range) snapshot->range = CFRangeMake(kCFNotFound, 0);
     snapshot->text = attribute(element, kAXSelectedTextAttribute, CFStringGetTypeID());
+    if (snapshot->text && CFStringGetLength(snapshot->text) == 0) {
+        CFRelease(snapshot->text);
+        snapshot->text = NULL;
+    }
     if (!snapshot->text && valid_range && snapshot->range.length > 0) {
         CFTypeRef selected = NULL;
         if (AXUIElementCopyParameterizedAttributeValue(element, kAXStringForRangeParameterizedAttribute, range, &selected) == kAXErrorSuccess && selected) {
@@ -60,7 +65,7 @@ HandySelection *handy_selection_capture_from(AXUIElementRef element) {
         }
     }
     if (range) CFRelease(range);
-    if (!valid_range || snapshot->range.length <= 0 || !snapshot->text || CFStringGetLength(snapshot->text) == 0) {
+    if ((valid_range && snapshot->range.length <= 0) || !snapshot->text || CFStringGetLength(snapshot->text) == 0) {
         handy_selection_drop(snapshot);
         return NULL;
     }
@@ -103,7 +108,9 @@ bool handy_selection_is_current(const HandySelection *snapshot) {
 }
 
 bool handy_selection_replace(const HandySelection *snapshot, const char *replacement) {
-    if (!handy_selection_is_current(snapshot)) return false;
+    // Some editors expose the selection as text only. It can be rewritten
+    // for the clipboard, but identical text can occur in multiple ranges.
+    if (snapshot->range.location == kCFNotFound || !handy_selection_is_current(snapshot)) return false;
 
     CFStringRef value = CFStringCreateWithCString(NULL, replacement, kCFStringEncodingUTF8);
     if (!value) return false;

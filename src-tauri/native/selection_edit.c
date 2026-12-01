@@ -26,7 +26,7 @@ void handy_selection_drop(HandySelection *selection) {
     free(selection);
 }
 
-HandySelection *handy_selection_capture(void) {
+AXUIElementRef handy_focused_editor(void) {
     AXUIElementRef system = AXUIElementCreateSystemWide();
     if (!system) return NULL;
     AXUIElementRef element = (AXUIElementRef)attribute(system,
@@ -38,18 +38,41 @@ HandySelection *handy_selection_capture(void) {
     if (subrole) CFRelease(subrole);
     if (secure) { CFRelease(element); return NULL; }
 
+    return element;
+}
+
+void handy_editor_drop(AXUIElementRef element) { CFRelease(element); }
+
+HandySelection *handy_selection_capture_from(AXUIElementRef element) {
+    if (!element) return NULL;
+    CFRetain(element);
     HandySelection *snapshot = calloc(1, sizeof(HandySelection));
     if (!snapshot) { CFRelease(element); return NULL; }
     snapshot->element = element;
     AXValueRef range = (AXValueRef)attribute(element, kAXSelectedTextRangeAttribute, AXValueGetTypeID());
     bool valid_range = range && AXValueGetValue(range, kAXValueCFRangeType, &snapshot->range);
-    if (range) CFRelease(range);
     snapshot->text = attribute(element, kAXSelectedTextAttribute, CFStringGetTypeID());
+    if (!snapshot->text && valid_range && snapshot->range.length > 0) {
+        CFTypeRef selected = NULL;
+        if (AXUIElementCopyParameterizedAttributeValue(element, kAXStringForRangeParameterizedAttribute, range, &selected) == kAXErrorSuccess && selected) {
+            if (CFGetTypeID(selected) == CFStringGetTypeID()) snapshot->text = selected;
+            else CFRelease(selected);
+        }
+    }
+    if (range) CFRelease(range);
     if (!valid_range || snapshot->range.length <= 0 || !snapshot->text || CFStringGetLength(snapshot->text) == 0) {
         handy_selection_drop(snapshot);
         return NULL;
     }
     return snapshot;
+}
+
+HandySelection *handy_selection_capture(void) {
+    AXUIElementRef editor = handy_focused_editor();
+    if (!editor) return NULL;
+    HandySelection *selection = handy_selection_capture_from(editor);
+    CFRelease(editor);
+    return selection;
 }
 
 char *handy_selection_text(const HandySelection *snapshot) {

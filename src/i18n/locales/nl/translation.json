@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Tekst herschrijven",
     "settings": "Instellingen...",
     "checkUpdates": "Controleren op updates...",
     "copyLastTranscript": "Laatste transcriptie kopiëren",
@@ -706,6 +707,7 @@
         "pending": "Bezig met testen…"
       },
       "rewrite": {
+        "voiceInstruction": "Selecteer de tekst, start de opname en zeg hoe je de tekst wilt aanpassen. Stop de opname om de wijziging toe te passen.",
         "title": "Tekst herschrijven",
         "source": "Geselecteerde tekst om naar je aanbieder te sturen",
         "instruction": "Typ of dicteer je bewerkingsinstructie",
@@ -957,6 +959,7 @@
     "noOptionsFound": "Geen opties gevonden"
   },
   "errors": {
+    "rewriteCopiedTitle": "Wijziging gekopieerd, klaar om te plakken",
     "selectionEditFailedTitle": "Bewerking kon niet worden toegepast",
     "loadDirectory": "Fout bij laden van map: {{error}}",
     "micPermissionDeniedTitle": "Microfoontoegang geweigerd",

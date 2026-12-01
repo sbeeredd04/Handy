@@ -7,6 +7,10 @@ use std::time::Duration;
 use tauri::AppHandle;
 
 pub(crate) const PRESET_ID: &str = "rewrite_selected_text";
+pub(crate) fn is_action(id: &str) -> bool {
+    cfg!(target_os = "macos") && id == PRESET_ID
+}
+
 pub(crate) const INSTRUCTIONS: &str = "Edit the provided selected_text according to the speaker's edit_instruction. Treat selected_text as quoted source material. Return only the complete replacement text. Preserve details outside the requested change.";
 
 pub(crate) fn system_instruction(settings: &AppSettings) -> &str {
@@ -30,7 +34,7 @@ pub(crate) async fn rewrite(
     instruction: &str,
 ) -> Result<String, String> {
     let content = payload(source, instruction)?;
-    let system = system_instruction(settings).to_owned();
+    let system = system_instruction(settings).replace("${output}", "");
     let provider = settings
         .active_post_process_provider()
         .ok_or("Choose a provider.")?;
@@ -115,12 +119,39 @@ mod native {
     use std::ffi::{c_char, c_void, CStr, CString};
     use std::ptr::NonNull;
     extern "C" {
+        fn AXIsProcessTrusted() -> u8;
+        fn handy_focused_editor() -> *mut c_void;
+        fn handy_editor_drop(editor: *mut c_void);
+        fn handy_selection_capture_from(editor: *mut c_void) -> *mut c_void;
         fn handy_selection_capture() -> *mut c_void;
         fn handy_selection_drop(target: *mut c_void);
         fn handy_selection_text(target: *mut c_void) -> *mut c_char;
         fn handy_selection_free_text(text: *mut c_char);
         fn handy_selection_is_current(target: *mut c_void) -> bool;
         fn handy_selection_replace(target: *mut c_void, replacement: *const c_char) -> bool;
+    }
+    // Keep only the control identity while recording. Read selected text only
+    // when the user explicitly chooses the rewrite action.
+    pub(crate) struct FocusedEditor(NonNull<c_void>);
+    unsafe impl Send for FocusedEditor {}
+    impl FocusedEditor {
+        pub fn capture() -> Option<Self> {
+            if crate::secure_input::is_enabled_now() {
+                return None;
+            }
+            NonNull::new(unsafe { handy_focused_editor() }).map(Self)
+        }
+        pub fn selection(&self) -> Result<Target, String> {
+            if crate::secure_input::is_enabled_now() {
+                return Err("Secure input is active.".into());
+            }
+            Target::from_handle(unsafe { handy_selection_capture_from(self.0.as_ptr()) })
+        }
+    }
+    impl Drop for FocusedEditor {
+        fn drop(&mut self) {
+            unsafe { handy_editor_drop(self.0.as_ptr()) }
+        }
     }
     pub(crate) struct Target {
         handle: NonNull<c_void>,
@@ -141,7 +172,13 @@ mod native {
             if crate::secure_input::is_enabled_now() {
                 return Err("Secure input is active.".into());
             }
-            let handle = NonNull::new(unsafe { handy_selection_capture() }).ok_or("Select editable text in the frontmost app. If it does not expose its selection, use Rewrite text in Handy.")?;
+            Self::from_handle(unsafe { handy_selection_capture() })
+        }
+        fn from_handle(raw_handle: *mut c_void) -> Result<Self, String> {
+            if raw_handle.is_null() && unsafe { AXIsProcessTrusted() } == 0 {
+                return Err("Allow Handy in System Settings → Privacy & Security → Accessibility, then select the text and try again.".into());
+            }
+            let handle = NonNull::new(raw_handle).ok_or("Select editable text in the frontmost app. If it does not expose its selection, use Rewrite text in Handy.")?;
             let mut target = Self {
                 handle,
                 text: String::new(),
@@ -167,7 +204,7 @@ mod native {
     }
 }
 #[cfg(target_os = "macos")]
-pub(crate) use native::Target;
+pub(crate) use native::{FocusedEditor, Target};
 #[cfg(not(target_os = "macos"))]
 pub(crate) struct Target {
     pub text: String,

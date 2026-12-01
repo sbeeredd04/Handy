@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Reescrever texto",
     "settings": "Configurações...",
     "checkUpdates": "Verificar Atualizações...",
     "copyLastTranscript": "Copiar última transcrição",
@@ -706,6 +707,7 @@
         "pending": "Testando…"
       },
       "rewrite": {
+        "voiceInstruction": "Selecione o texto, inicie a gravação e diga como deseja alterá-lo. Termine a gravação para aplicar a alteração.",
         "title": "Reescrever texto",
         "source": "Texto selecionado a enviar ao provedor",
         "instruction": "Digite ou dite a instrução de edição",
@@ -957,6 +959,7 @@
     "noOptionsFound": "Nenhuma opção encontrada"
   },
   "errors": {
+    "rewriteCopiedTitle": "Revisão copiada e pronta para colar",
     "selectionEditFailedTitle": "Não foi possível aplicar a edição",
     "loadDirectory": "Erro ao carregar diretório: {{error}}",
     "micPermissionDeniedTitle": "Acesso ao microfone negado",

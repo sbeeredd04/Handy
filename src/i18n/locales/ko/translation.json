@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "텍스트 다시 쓰기",
     "settings": "설정...",
     "checkUpdates": "업데이트 확인...",
     "copyLastTranscript": "마지막 녹음 내용 복사",
@@ -706,6 +707,7 @@
         "pending": "테스트 중…"
       },
       "rewrite": {
+        "voiceInstruction": "텍스트를 선택하고 녹음을 시작한 다음 원하는 수정 내용을 말하세요. 녹음을 마치면 수정 사항이 적용됩니다.",
         "title": "텍스트 다시 쓰기",
         "source": "제공업체에 보낼 선택한 텍스트",
         "instruction": "편집 지시를 입력하거나 말하세요",
@@ -957,6 +959,7 @@
     "noOptionsFound": "옵션을 찾을 수 없습니다"
   },
   "errors": {
+    "rewriteCopiedTitle": "수정본이 복사되었습니다. 붙여넣으세요",
     "selectionEditFailedTitle": "편집을 적용할 수 없음",
     "loadDirectory": "디렉토리 로딩 오류: {{error}}",
     "micPermissionDeniedTitle": "마이크 접근이 거부되었습니다",

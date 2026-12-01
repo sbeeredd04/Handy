@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Réécrire le texte",
     "settings": "Paramètres...",
     "checkUpdates": "Rechercher des mises à jour...",
     "copyLastTranscript": "Copier la dernière transcription",
@@ -706,6 +707,7 @@
         "pending": "Test en cours…"
       },
       "rewrite": {
+        "voiceInstruction": "Sélectionnez le texte, lancez l’enregistrement et dictez la modification souhaitée. Terminez l’enregistrement pour l’appliquer.",
         "title": "Réécrire le texte",
         "source": "Texte sélectionné à envoyer à votre fournisseur",
         "instruction": "Saisissez ou dictez votre consigne de révision",
@@ -957,6 +959,7 @@
     "noOptionsFound": "Aucune option trouvée"
   },
   "errors": {
+    "rewriteCopiedTitle": "Révision copiée, prête à coller",
     "selectionEditFailedTitle": "Modification impossible",
     "loadDirectory": "Erreur lors du chargement du répertoire : {{error}}",
     "micPermissionDeniedTitle": "Accès au microphone refusé",

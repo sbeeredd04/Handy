@@ -908,8 +908,7 @@ fn writing_presets() -> Vec<LLMPrompt> {
     let presets = [
         ("light_cleanup", "Light Cleanup", "Clean up this dictation. Resolve clear spoken corrections, remove filler, and preserve facts, technical terms, and the speaker's tone. Return only the edited text."),
         ("ai_agent_prompt", "AI Agent Prompt", "Rewrite this dictation into a clear request addressed to an AI agent. Preserve the speaker's goal, constraints, exact identifiers, and uncertainty. Resolve clear self-corrections. Keep investigation distinct from permission to implement. Return only the prompt."),
-        #[cfg(target_os = "macos")]
-        ("rewrite_selected_text", "Rewrite Selected Text", "Edit the selected text according to the spoken instruction. Preserve facts and return only the revised text."),
+
     ];
     presets
         .into_iter()

@@ -61,11 +61,19 @@ fn recording_choices(settings: &settings::AppSettings) -> Option<RecordingChoice
                 choice = format!("prompt:{id}");
             }
         }
-        let presets = settings
+        let mut presets: Vec<_> = settings
             .post_process_prompts
             .iter()
+            .filter(|p| p.id != crate::selection_edit::PRESET_ID)
             .map(|p| (format!("prompt:{}", p.id), p.name.clone()))
             .collect();
+        if cfg!(target_os = "macos") {
+            let strings = get_tray_translations(Some(settings.app_language.clone()));
+            presets.push((
+                "prompt:rewrite_selected_text".into(),
+                strings.rewrite_selected_text.to_string(),
+            ));
+        }
         (session, choice, presets)
     })
 }
@@ -83,6 +91,9 @@ fn preset_menu(
             .iter()
             .map(|(id, name)| (id.as_str(), name.as_str())),
     ) {
+        if binding == "prompt:rewrite_selected_text" {
+            menu.append(&PredefinedMenuItem::separator(app)?)?;
+        }
         menu.append(&CheckMenuItem::with_id(
             app,
             format!("recording_preset:{session}:{binding}"),

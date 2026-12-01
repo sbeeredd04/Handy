@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "テキストを書き換える",
     "settings": "設定…",
     "checkUpdates": "アップデートを確認…",
     "copyLastTranscript": "最新の文字起こしをコピー",
@@ -706,6 +707,7 @@
         "pending": "テスト中…"
       },
       "rewrite": {
+        "voiceInstruction": "テキストを選択し、録音を開始して変更内容を話してください。録音を終了すると変更が適用されます。",
         "title": "テキストを書き換える",
         "source": "プロバイダーに送信する選択テキスト",
         "instruction": "編集の指示を入力または口述してください",
@@ -957,6 +959,7 @@
     "noOptionsFound": "オプションが見つかりません"
   },
   "errors": {
+    "rewriteCopiedTitle": "修正をコピーしました。貼り付けてください",
     "selectionEditFailedTitle": "編集を適用できませんでした",
     "loadDirectory": "ディレクトリの読み込みエラー: {{error}}",
     "micPermissionDeniedTitle": "マイクへのアクセスが拒否されました",

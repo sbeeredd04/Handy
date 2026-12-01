@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "إعادة صياغة النص",
     "settings": "الإعدادات...",
     "checkUpdates": "التحقق من وجود تحديثات...",
     "copyLastTranscript": "نسخ آخر نص تم تفريغه",
@@ -706,6 +707,7 @@
         "pending": "جارٍ الاختبار…"
       },
       "rewrite": {
+        "voiceInstruction": "حدد النص الذي تريد تغييره، ثم ابدأ التسجيل وقل كيف تريد تعديله. أنهِ التسجيل لتطبيق التعديل.",
         "title": "إعادة صياغة النص",
         "source": "النص المحدد لإرساله إلى مزوّد الخدمة",
         "instruction": "اكتب تعليمات التعديل أو أملِها",
@@ -957,6 +959,7 @@
     "noOptionsFound": "لم يتم العثور على خيارات"
   },
   "errors": {
+    "rewriteCopiedTitle": "تم نسخ التعديل، الصقه لتطبيقه",
     "selectionEditFailedTitle": "تعذّر تطبيق التعديل",
     "loadDirectory": "خطأ في تحميل المجلد: {{error}}",
     "micPermissionDeniedTitle": "تم رفض الوصول إلى الميكروفون",

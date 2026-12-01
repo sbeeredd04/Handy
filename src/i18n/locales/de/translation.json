@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Text überarbeiten",
     "settings": "Einstellungen...",
     "checkUpdates": "Nach Updates suchen...",
     "copyLastTranscript": "Letzte Transkription kopieren",
@@ -706,6 +707,7 @@
         "pending": "Test läuft…"
       },
       "rewrite": {
+        "voiceInstruction": "Text markieren, Aufnahme starten und die gewünschte Änderung einsprechen. Beim Beenden der Aufnahme wird der Text überarbeitet.",
         "title": "Text überarbeiten",
         "source": "Ausgewählter Text zur Übermittlung an deinen Anbieter",
         "instruction": "Änderungswunsch eingeben oder diktieren",
@@ -957,6 +959,7 @@
     "noOptionsFound": "Keine Optionen gefunden"
   },
   "errors": {
+    "rewriteCopiedTitle": "Änderung kopiert – bitte einfügen",
     "selectionEditFailedTitle": "Änderung konnte nicht angewendet werden",
     "loadDirectory": "Fehler beim Laden des Verzeichnisses: {{error}}",
     "micPermissionDeniedTitle": "Mikrofonzugriff verweigert",

@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Viết lại văn bản",
     "settings": "Cài đặt...",
     "checkUpdates": "Kiểm tra cập nhật...",
     "copyLastTranscript": "Sao chép bản chép lời mới nhất",
@@ -706,6 +707,7 @@
         "pending": "Đang thử…"
       },
       "rewrite": {
+        "voiceInstruction": "Chọn văn bản, bắt đầu ghi âm và nói cách bạn muốn chỉnh sửa. Kết thúc ghi âm để áp dụng thay đổi.",
         "title": "Viết lại văn bản",
         "source": "Văn bản đã chọn để gửi cho nhà cung cấp",
         "instruction": "Nhập hoặc đọc yêu cầu chỉnh sửa",
@@ -957,6 +959,7 @@
     "noOptionsFound": "Không tìm thấy tùy chọn"
   },
   "errors": {
+    "rewriteCopiedTitle": "Đã sao chép bản sửa, hãy dán để áp dụng",
     "selectionEditFailedTitle": "Không thể áp dụng chỉnh sửa",
     "loadDirectory": "Lỗi khi tải thư mục: {{error}}",
     "micPermissionDeniedTitle": "Quyền truy cập micrô bị từ chối",

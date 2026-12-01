@@ -198,7 +198,10 @@ pub fn change_binding(
         Some(binding) => binding.clone(),
         None if id
             .strip_prefix(settings::PROMPT_BINDING_PREFIX)
-            .is_some_and(|preset| settings.post_process_prompts.iter().any(|p| p.id == preset)) =>
+            .is_some_and(|preset| {
+                crate::selection_edit::is_action(preset)
+                    || settings.post_process_prompts.iter().any(|p| p.id == preset)
+            }) =>
         {
             ShortcutBinding {
                 id: id.clone(),

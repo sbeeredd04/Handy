@@ -13,6 +13,7 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   TranscriptionFailed: {
     title: "errors.transcriptionFailedTitle",
   },
+  RewriteCopied: { title: "errors.rewriteCopiedTitle" },
   SelectionEditFailed: { title: "errors.selectionEditFailedTitle" },
   PasteFailed: {
     title: "errors.pasteFailedTitle",

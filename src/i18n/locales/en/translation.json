@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Rewrite text",
     "recordingPreset": "Use for This Recording",
     "plainDictation": "Plain Dictation",
     "settings": "Settings...",
@@ -639,6 +640,7 @@
     },
     "postProcessing": {
       "rewrite": {
+        "voiceInstruction": "Select the text you want to change, start recording, and say how to edit it. Finish recording to apply the rewrite.",
         "title": "Rewrite text",
         "source": "Selected text to send to your provider",
         "instruction": "Type or dictate your editing instruction here",
@@ -957,6 +959,7 @@
     "noOptionsFound": "No options found"
   },
   "errors": {
+    "rewriteCopiedTitle": "Rewrite Copied — Paste to Apply",
     "selectionEditFailedTitle": "Edit Could Not Be Applied",
     "loadDirectory": "Error loading directory: {{error}}",
     "micPermissionDeniedTitle": "Microphone Access Denied",

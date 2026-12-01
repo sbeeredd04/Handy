@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Omskriv tekst",
     "settings": "Indstillinger...",
     "checkUpdates": "Tjek for opdateringer...",
     "copyLastTranscript": "Kopiér seneste transskription",
@@ -706,6 +707,7 @@
         "pending": "Tester…"
       },
       "rewrite": {
+        "voiceInstruction": "Markér teksten, start optagelsen, og sig, hvordan teksten skal ændres. Afslut optagelsen for at anvende ændringen.",
         "title": "Omskriv tekst",
         "source": "Markeret tekst, der sendes til din udbyder",
         "instruction": "Skriv eller dikter din redigeringsinstruktion",
@@ -957,6 +959,7 @@
     "noOptionsFound": "Ingen muligheder fundet"
   },
   "errors": {
+    "rewriteCopiedTitle": "Rettelsen er kopieret og klar til indsætning",
     "selectionEditFailedTitle": "Ændringen kunne ikke anvendes",
     "loadDirectory": "Fejl ved indlæsning af mappe: {{error}}",
     "micPermissionDeniedTitle": "Mikrofonadgang nægtet",

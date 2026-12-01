@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Reescriu el text",
     "settings": "Configuració...",
     "checkUpdates": "Comprova si hi ha actualitzacions...",
     "copyLastTranscript": "Copia l'última transcripció",
@@ -706,6 +707,7 @@
         "pending": "S’està provant…"
       },
       "rewrite": {
+        "voiceInstruction": "Seleccioneu el text, inicieu la gravació i digueu com voleu canviar-lo. Acabeu la gravació per aplicar el canvi.",
         "title": "Reescriu el text",
         "source": "Text seleccionat per enviar al proveïdor",
         "instruction": "Escriviu o dicteu la instrucció d’edició",
@@ -957,6 +959,7 @@
     "noOptionsFound": "No s'ha trobat cap opció"
   },
   "errors": {
+    "rewriteCopiedTitle": "Revisió copiada, a punt per enganxar",
     "selectionEditFailedTitle": "No s’ha pogut aplicar l’edició",
     "loadDirectory": "Error en carregar el directori: {{error}}",
     "micPermissionDeniedTitle": "Accés al micròfon denegat",

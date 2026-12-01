@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Przeredaguj tekst",
     "settings": "Ustawienia...",
     "checkUpdates": "Sprawdź aktualizacje...",
     "copyLastTranscript": "Kopiuj ostatnią transkrypcję",
@@ -706,6 +707,7 @@
         "pending": "Testowanie…"
       },
       "rewrite": {
+        "voiceInstruction": "Zaznacz tekst, rozpocznij nagrywanie i powiedz, jak go zmienić. Zakończ nagrywanie, aby zastosować zmianę.",
         "title": "Przeredaguj tekst",
         "source": "Zaznaczony tekst do wysłania dostawcy",
         "instruction": "Wpisz lub podyktuj polecenie edycji",
@@ -957,6 +959,7 @@
     "noOptionsFound": "Nie znaleziono opcji"
   },
   "errors": {
+    "rewriteCopiedTitle": "Zmiana skopiowana, gotowa do wklejenia",
     "selectionEditFailedTitle": "Nie można zastosować zmian",
     "loadDirectory": "Błąd wczytywania katalogu: {{error}}",
     "micPermissionDeniedTitle": "Odmowa dostępu do mikrofonu",

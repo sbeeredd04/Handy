@@ -114,16 +114,22 @@ static RECORDING_SESSION: AtomicU64 = AtomicU64::new(0);
 struct RecordingPreset {
     session: u64,
     binding: String,
+    #[cfg(target_os = "macos")]
+    editor: Option<crate::selection_edit::FocusedEditor>,
     edit_target: Option<Result<crate::selection_edit::Target, String>>,
 }
 
 impl RecordingPreset {
-    fn new(session: u64, binding: String) -> Self {
+    fn new(session: u64, binding: String, _enabled: bool) -> Self {
         let edit_target = crate::selection_edit::capture_for_binding(&binding);
         Self {
             session,
             binding,
             edit_target,
+            #[cfg(target_os = "macos")]
+            editor: _enabled
+                .then(crate::selection_edit::FocusedEditor::capture)
+                .flatten(),
         }
     }
 }
@@ -144,14 +150,28 @@ pub(crate) fn switch_recording_preset(app: &AppHandle, session: u64, binding: &s
         || (binding != "transcribe"
             && !binding
                 .strip_prefix(crate::settings::PROMPT_BINDING_PREFIX)
-                .is_some_and(|id| settings.post_process_prompts.iter().any(|p| p.id == id)))
+                .is_some_and(|id| {
+                    crate::selection_edit::is_action(id)
+                        || settings.post_process_prompts.iter().any(|p| p.id == id)
+                }))
     {
         return;
     }
     if let Ok(mut current) = RECORDING_PRESET.lock() {
         match current.as_mut() {
             Some(preset) if preset.session == session && preset.binding != binding => {
-                *preset = RecordingPreset::new(session, binding.to_string());
+                preset.binding = binding.to_owned();
+                #[cfg(target_os = "macos")]
+                {
+                    preset.edit_target = if binding == "prompt:rewrite_selected_text" {
+                        Some(match &preset.editor {
+                            Some(editor) => editor.selection(),
+                            None => crate::selection_edit::Target::capture(),
+                        })
+                    } else {
+                        None
+                    };
+                }
             }
             _ => return,
         }
@@ -653,7 +673,11 @@ impl ShortcutAction for TranscribeAction {
             } else {
                 binding_id.clone()
             };
-            *preset = Some(RecordingPreset::new(session, choice));
+            *preset = Some(RecordingPreset::new(
+                session,
+                choice,
+                settings.post_process_enabled,
+            ));
         }
         let tray_started = Instant::now();
         set_tray_state(app, TrayIconState::Recording);
@@ -964,6 +988,7 @@ impl ShortcutAction for TranscribeAction {
                                 // raw instruction would overwrite the user's selection.
                                 let cancelled = || rm.was_cancelled_since(cancel_generation);
                                 let mut replacement = None;
+                                let mut failure_notice = NoticeCode::SelectionEditFailed;
                                 let result = match captured {
                                     Err(message) => Err(message),
                                     Ok(target) if !target.is_current() => {
@@ -980,8 +1005,18 @@ impl ShortcutAction for TranscribeAction {
                                         {
                                             Some(Ok(text)) if !cancelled() => {
                                                 let applied = target.replace(&text);
+                                                let copy = if session_settings.clipboard_handling == crate::settings::ClipboardHandling::CopyToClipboard {
+                                                    crate::clipboard::write_text_to_clipboard(&ah, &text).map(|_| true)
+                                                } else { Ok(false) };
                                                 replacement = Some(text);
-                                                if applied {
+                                                if !applied && copy == Ok(true) {
+                                                    failure_notice = NoticeCode::RewriteCopied;
+                                                    Err("The rewrite was copied. Paste it into the text you want to replace.".into())
+                                                } else if let Err(error) = copy {
+                                                    Err(format!(
+                                                        "Could not copy the rewrite: {error}"
+                                                    ))
+                                                } else if applied {
                                                     Ok(())
                                                 } else {
                                                     Err("The selection changed or this app does not allow accessible editing.".into())
@@ -1030,11 +1065,8 @@ impl ShortcutAction for TranscribeAction {
                                         }
                                         notices::raise(
                                             &ah,
-                                            Notice::new(
-                                                NoticeCode::SelectionEditFailed,
-                                                NoticeSource::Dictation,
-                                            )
-                                            .with_detail(message),
+                                            Notice::new(failure_notice, NoticeSource::Dictation)
+                                                .with_detail(message),
                                         );
                                         TranscriptionOutcome::Failed
                                     }

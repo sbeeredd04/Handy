@@ -115,7 +115,7 @@ test("preview a selection edit and discard a stale result when its source change
   await mockHandy(page);
   await page.goto("/");
   await page.getByText("Post Process", { exact: true }).click();
-  await page.getByText("Rewrite text", { exact: true }).click();
+  await page.locator("summary").filter({ hasText: "Preview rewrite" }).click();
   const source = page.getByLabel("Selected text to send to your provider");
   const instruction = page.getByLabel(
     "Type or dictate your editing instruction here",

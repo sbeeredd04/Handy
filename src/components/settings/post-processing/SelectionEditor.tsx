@@ -28,9 +28,9 @@ export function SelectionEditor() {
   }
 
   return (
-    <details className="rounded-md border border-line p-3">
+    <details className="p-3">
       <summary className="cursor-pointer font-semibold">
-        {t("settings.postProcessing.rewrite.title")}
+        {t("settings.postProcessing.rewrite.run")}
       </summary>
       <div className="mt-3 flex flex-col gap-2">
         <label htmlFor="edit-source">

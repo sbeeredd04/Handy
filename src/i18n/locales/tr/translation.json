@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Metni yeniden yaz",
     "settings": "Ayarlar...",
     "checkUpdates": "Güncellemeleri Kontrol Et...",
     "copyLastTranscript": "Son Transkripti Kopyala",
@@ -706,6 +707,7 @@
         "pending": "Test ediliyor…"
       },
       "rewrite": {
+        "voiceInstruction": "Metni seçin, kaydı başlatın ve nasıl düzenlenmesini istediğinizi söyleyin. Değişikliği uygulamak için kaydı bitirin.",
         "title": "Metni yeniden yaz",
         "source": "Sağlayıcınıza gönderilecek seçili metin",
         "instruction": "Düzenleme talimatınızı yazın veya söyleyin",
@@ -957,6 +959,7 @@
     "noOptionsFound": "Seçenek bulunamadı"
   },
   "errors": {
+    "rewriteCopiedTitle": "Düzenleme kopyalandı, yapıştırabilirsiniz",
     "selectionEditFailedTitle": "Düzenleme uygulanamadı",
     "loadDirectory": "Dizin yüklenirken hata oluştu: {{error}}",
     "micPermissionDeniedTitle": "Mikrofon erişimi reddedildi",

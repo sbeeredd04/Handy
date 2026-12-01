@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "שכתוב טקסט",
     "settings": "הגדרות...",
     "checkUpdates": "בדוק עדכונים...",
     "copyLastTranscript": "העתק את התמלול האחרון",
@@ -706,6 +707,7 @@
         "pending": "הבדיקה מתבצעת…"
       },
       "rewrite": {
+        "voiceInstruction": "בחרו את הטקסט, התחילו להקליט ואמרו כיצד לערוך אותו. סיימו את ההקלטה כדי להחיל את השינוי.",
         "title": "שכתוב טקסט",
         "source": "הטקסט שנבחר לשליחה לספק",
         "instruction": "אפשר להקליד או להכתיב את הוראת העריכה",
@@ -957,6 +959,7 @@
     "noOptionsFound": "לא נמצאו אפשרויות"
   },
   "errors": {
+    "rewriteCopiedTitle": "העריכה הועתקה ומוכנה להדבקה",
     "selectionEditFailedTitle": "לא ניתן היה להחיל את העריכה",
     "loadDirectory": "שגיאה בטעינת תיקייה: {{error}}",
     "micPermissionDeniedTitle": "הגישה למיקרופון נדחתה",

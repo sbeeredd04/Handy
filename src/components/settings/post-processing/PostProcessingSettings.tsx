@@ -3,6 +3,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { RefreshCcw } from "lucide-react";
 import { commands, type PostProcessApiFormat } from "@/bindings";
 
+import { useOsType } from "../../../hooks/useOsType";
 import { SelectionEditor } from "./SelectionEditor";
 import { Alert } from "../../ui/Alert";
 import {
@@ -190,7 +191,9 @@ const PostProcessingSettingsPromptsComponent: React.FC = () => {
   const [draftName, setDraftName] = useState("");
   const [draftText, setDraftText] = useState("");
 
-  const prompts = getSetting("post_process_prompts") || [];
+  const prompts = (getSetting("post_process_prompts") || []).filter(
+    (prompt) => prompt.id !== "rewrite_selected_text",
+  );
   const selectedPromptId = getSetting("post_process_selected_prompt_id") || "";
   const selectedPrompt =
     prompts.find((prompt) => prompt.id === selectedPromptId) || null;
@@ -516,6 +519,9 @@ function PromptTester() {
 
 export const PostProcessingSettings: React.FC = () => {
   const { t } = useTranslation();
+  const { getSetting } = useSettings();
+  const isMac = useOsType() === "macos";
+  const enabled = getSetting("post_process_enabled") === true;
 
   return (
     <div className="max-w-3xl w-full mx-auto space-y-6">
@@ -535,7 +541,22 @@ export const PostProcessingSettings: React.FC = () => {
         <PostProcessingSettingsPrompts />
       </SettingsGroup>
       <PromptTester />
-      <SelectionEditor />
+      {enabled && (
+        <SettingsGroup title={t("settings.postProcessing.rewrite.title")}>
+          {isMac && (
+            <ShortcutInput
+              shortcutId="prompt:rewrite_selected_text"
+              descriptionMode="inline"
+              description={t(
+                "settings.postProcessing.rewrite.voiceInstruction",
+              )}
+              presetName={t("settings.postProcessing.rewrite.title")}
+              grouped
+            />
+          )}
+          <SelectionEditor />
+        </SettingsGroup>
+      )}
     </div>
   );
 };

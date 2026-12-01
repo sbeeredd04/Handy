@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "改寫文字",
     "settings": "設定...",
     "checkUpdates": "檢查更新...",
     "copyLastTranscript": "複製最新轉錄",
@@ -706,6 +707,7 @@
         "pending": "測試中…"
       },
       "rewrite": {
+        "voiceInstruction": "選取要修改的文字，開始錄音，然後說出修改要求。結束錄音即可套用修改。",
         "title": "改寫文字",
         "source": "要傳送給服務供應商的選取文字",
         "instruction": "輸入或口述編輯指示",
@@ -957,6 +959,7 @@
     "noOptionsFound": "未找到選項"
   },
   "errors": {
+    "rewriteCopiedTitle": "已複製修改結果，請貼上",
     "selectionEditFailedTitle": "無法套用編輯",
     "loadDirectory": "載入目錄時發生錯誤: {{error}}",
     "micPermissionDeniedTitle": "麥克風存取被拒絕",

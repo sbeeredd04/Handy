@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Přeformulovat text",
     "settings": "Nastavení...",
     "checkUpdates": "Zkontrolovat aktualizace...",
     "copyLastTranscript": "Zkopírovat poslední přepis",
@@ -706,6 +707,7 @@
         "pending": "Probíhá test…"
       },
       "rewrite": {
+        "voiceInstruction": "Vyberte text, spusťte nahrávání a řekněte, jak ho chcete upravit. Ukončením nahrávání změnu použijete.",
         "title": "Přeformulovat text",
         "source": "Vybraný text k odeslání poskytovateli",
         "instruction": "Napište nebo nadiktujte pokyn k úpravě",
@@ -957,6 +959,7 @@
     "noOptionsFound": "Nenalezeny žádné možnosti"
   },
   "errors": {
+    "rewriteCopiedTitle": "Úprava zkopírována k vložení",
     "selectionEditFailedTitle": "Úpravu se nepodařilo použít",
     "loadDirectory": "Chyba při načítání adresáře: {{error}}",
     "micPermissionDeniedTitle": "Přístup k mikrofonu byl odepřen",

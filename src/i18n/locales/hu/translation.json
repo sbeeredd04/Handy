@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Szöveg átírása",
     "settings": "Beállítások...",
     "checkUpdates": "Frissítések keresése...",
     "copyLastTranscript": "Utolsó átirat másolása",
@@ -706,6 +707,7 @@
         "pending": "Tesztelés…"
       },
       "rewrite": {
+        "voiceInstruction": "Jelölje ki a szöveget, indítsa el a felvételt, és mondja el, hogyan módosítsuk. A módosítás alkalmazásához fejezze be a felvételt.",
         "title": "Szöveg átírása",
         "source": "A szolgáltatónak elküldendő kijelölt szöveg",
         "instruction": "Írja be vagy diktálja a szerkesztési utasítást",
@@ -957,6 +959,7 @@
     "noOptionsFound": "Nem található lehetőség"
   },
   "errors": {
+    "rewriteCopiedTitle": "A módosítás másolva, beilleszthető",
     "selectionEditFailedTitle": "A módosítás nem alkalmazható",
     "loadDirectory": "Hiba a mappa betöltésekor: {{error}}",
     "micPermissionDeniedTitle": "A mikrofonhozzáférés megtagadva",

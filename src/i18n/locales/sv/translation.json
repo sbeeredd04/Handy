@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Skriv om text",
     "settings": "Inställningar...",
     "checkUpdates": "Sök efter uppdateringar...",
     "copyLastTranscript": "Kopiera senaste transkriptionen",
@@ -706,6 +707,7 @@
         "pending": "Testar…"
       },
       "rewrite": {
+        "voiceInstruction": "Markera texten, starta inspelningen och säg hur du vill ändra texten. Avsluta inspelningen för att tillämpa ändringen.",
         "title": "Skriv om text",
         "source": "Markerad text att skicka till din leverantör",
         "instruction": "Skriv eller diktera din redigeringsinstruktion",
@@ -957,6 +959,7 @@
     "noOptionsFound": "Inga alternativ hittades"
   },
   "errors": {
+    "rewriteCopiedTitle": "Ändringen har kopierats för inklistring",
     "selectionEditFailedTitle": "Ändringen kunde inte tillämpas",
     "loadDirectory": "Fel vid laddning av mapp: {{error}}",
     "micPermissionDeniedTitle": "Mikrofonåtkomst nekad",

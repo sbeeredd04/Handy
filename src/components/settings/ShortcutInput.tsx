@@ -14,6 +14,7 @@ interface ShortcutInputProps {
   shortcutId: string;
   disabled?: boolean;
   presetName?: string;
+  description?: string;
 }
 
 /**
@@ -26,6 +27,7 @@ export const ShortcutInput: React.FC<ShortcutInputProps> = ({
   shortcutId,
   disabled = false,
   presetName,
+  description,
 }) => {
   const { t } = useTranslation();
   const { getSetting, resetBinding, isUpdating, isLoading } = useSettings();
@@ -110,7 +112,7 @@ export const ShortcutInput: React.FC<ShortcutInputProps> = ({
   return (
     <SettingContainer
       title={translatedName}
-      description={translatedDescription}
+      description={description ?? translatedDescription}
       descriptionMode={descriptionMode}
       grouped={grouped}
       disabled={disabled}

@@ -41,6 +41,7 @@ pub enum NoticeSource {
 pub enum NoticeCode {
     TranscriptionFailed,
     SelectionEditFailed,
+    RewriteCopied,
     PasteFailed,
     PasteBlockedElevated,
     NoMicrophone,
@@ -68,7 +69,9 @@ impl NoticeCode {
             | Self::ModelLoadFailed
             | Self::NoModelSelected
             | Self::FileTranscriptionFailed => NoticeLevel::Error,
-            Self::PostProcessFailed | Self::FilePostProcessFailed => NoticeLevel::Warning,
+            Self::RewriteCopied | Self::PostProcessFailed | Self::FilePostProcessFailed => {
+                NoticeLevel::Warning
+            }
         }
     }
 
@@ -76,6 +79,7 @@ impl NoticeCode {
     pub fn tray_title(self, strings: &TrayStrings) -> &str {
         match self {
             Self::TranscriptionFailed => &strings.transcription_failed_title,
+            Self::RewriteCopied => &strings.rewrite_copied_title,
             Self::SelectionEditFailed => &strings.selection_edit_failed_title,
             Self::PasteFailed => &strings.paste_failed_title,
             Self::PasteBlockedElevated => &strings.paste_blocked_elevated_title,

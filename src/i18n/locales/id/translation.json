@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Tulis ulang teks",
     "settings": "Pengaturan...",
     "checkUpdates": "Periksa Pembaruan...",
     "copyLastTranscript": "Salin Transkripsi Terakhir",
@@ -706,6 +707,7 @@
         "pending": "Sedang menguji…"
       },
       "rewrite": {
+        "voiceInstruction": "Pilih teks, mulai merekam, lalu ucapkan perubahan yang diinginkan. Akhiri rekaman untuk menerapkan perubahan.",
         "title": "Tulis ulang teks",
         "source": "Teks terpilih untuk dikirim ke penyedia",
         "instruction": "Ketik atau diktekan instruksi penyuntingan",
@@ -957,6 +959,7 @@
     "noOptionsFound": "Tidak ada opsi yang ditemukan"
   },
   "errors": {
+    "rewriteCopiedTitle": "Hasil suntingan disalin, siap ditempel",
     "selectionEditFailedTitle": "Suntingan tidak dapat diterapkan",
     "loadDirectory": "Kesalahan saat memuat direktori: {{error}}",
     "micPermissionDeniedTitle": "Akses Mikrofon Ditolak",

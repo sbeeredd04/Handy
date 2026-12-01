@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Viết lại văn bản",
     "recordingPreset": "Dùng cho bản ghi này",
     "plainDictation": "Nhập liệu bằng giọng nói thông thường",
     "settings": "Cài đặt...",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "Chọn văn bản, bắt đầu ghi âm và nói cách bạn muốn chỉnh sửa. Kết thúc ghi âm để áp dụng thay đổi.",
+        "title": "Viết lại văn bản",
+        "source": "Văn bản đã chọn để gửi cho nhà cung cấp",
+        "instruction": "Nhập hoặc đọc yêu cầu chỉnh sửa",
+        "pending": "Đang viết lại…",
+        "run": "Xem trước bản viết lại",
+        "result": "Văn bản thay thế (chọn để sao chép)"
+      },
       "hotkey": {
         "title": "Phím tắt"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "Đã chép lời không qua xử lý sau",
     "filePostProcessFailed": "Xử lý sau chưa hoàn tất nên bản chép lời được lưu nguyên trạng.",
     "fileTranscriptionFailedTitle": "Phiên âm tệp thất bại",
-    "transcriptionFailedTitle": "Phiên âm thất bại"
+    "transcriptionFailedTitle": "Phiên âm thất bại",
+    "selectionEditFailedTitle": "Không thể áp dụng chỉnh sửa",
+    "rewriteCopiedTitle": "Đã sao chép bản sửa, hãy dán để áp dụng"
   },
   "notices": {
     "errorOne": "{{n}} lỗi",

@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "เขียนข้อความใหม่",
     "recordingPreset": "ใช้กับการบันทึกนี้",
     "plainDictation": "ถอดเสียงตามคำพูด",
     "settings": "การตั้งค่า...",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "เลือกข้อความ เริ่มบันทึกเสียง แล้วพูดว่าต้องการแก้ไขอย่างไร เมื่อหยุดบันทึก ระบบจะแก้ไขข้อความให้",
+        "title": "เขียนข้อความใหม่",
+        "source": "ข้อความที่เลือกเพื่อส่งให้ผู้ให้บริการ",
+        "instruction": "พิมพ์หรือพูดคำสั่งแก้ไข",
+        "pending": "กำลังเขียนใหม่…",
+        "run": "ดูตัวอย่างข้อความที่เขียนใหม่",
+        "result": "ข้อความทดแทน (เลือกเพื่อคัดลอก)"
+      },
       "hotkey": {
         "title": "ปุ่มลัด"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "ถอดเสียงโดยไม่มีการปรับแต่งข้อความ",
     "filePostProcessFailed": "การปรับแต่งข้อความไม่เสร็จสมบูรณ์ จึงบันทึกข้อความที่ถอดได้ตามเดิม",
     "fileTranscriptionFailedTitle": "ถอดเสียงไฟล์ไม่สำเร็จ",
-    "transcriptionFailedTitle": "ถอดเสียงไม่สำเร็จ"
+    "transcriptionFailedTitle": "ถอดเสียงไม่สำเร็จ",
+    "selectionEditFailedTitle": "ใช้การแก้ไขไม่ได้",
+    "rewriteCopiedTitle": "คัดลอกข้อความที่แก้แล้ว พร้อมวาง"
   },
   "notices": {
     "errorOne": "ข้อผิดพลาด {{n}} รายการ",

@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "改写文本",
     "recordingPreset": "用于本次录音",
     "plainDictation": "普通听写",
     "settings": "设置...",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "选中要修改的文本，开始录音，然后说出修改要求。结束录音即可应用修改。",
+        "title": "改写文本",
+        "source": "要发送给服务提供商的选中文本",
+        "instruction": "输入或口述编辑指令",
+        "pending": "正在改写…",
+        "run": "预览改写结果",
+        "result": "替换文本（选中后复制）"
+      },
       "hotkey": {
         "title": "快捷键"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "已转录，未经后处理",
     "filePostProcessFailed": "后处理未完成，因此按原样保存转录内容。",
     "fileTranscriptionFailedTitle": "文件转录失败",
-    "transcriptionFailedTitle": "转录失败"
+    "transcriptionFailedTitle": "转录失败",
+    "selectionEditFailedTitle": "无法应用编辑",
+    "rewriteCopiedTitle": "已复制修改结果，请粘贴"
   },
   "notices": {
     "errorOne": "{{n}} 个错误",

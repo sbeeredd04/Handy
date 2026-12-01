@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Omskriv tekst",
     "recordingPreset": "Brug til denne optagelse",
     "plainDictation": "Almindelig diktering",
     "settings": "Indstillinger...",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "Markér teksten, start optagelsen, og sig, hvordan teksten skal ændres. Afslut optagelsen for at anvende ændringen.",
+        "title": "Omskriv tekst",
+        "source": "Markeret tekst, der sendes til din udbyder",
+        "instruction": "Skriv eller dikter din redigeringsinstruktion",
+        "pending": "Omskriver…",
+        "run": "Vis omskrivning",
+        "result": "Erstatningstekst (markér for at kopiere)"
+      },
       "hotkey": {
         "title": "Genvejstast"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "Transskriberet uden efterbehandling",
     "filePostProcessFailed": "Efterbehandlingen blev ikke færdig, så transskriptionen blev gemt, som den er.",
     "fileTranscriptionFailedTitle": "Transskription af fil mislykkedes",
-    "transcriptionFailedTitle": "Transskription mislykkedes"
+    "transcriptionFailedTitle": "Transskription mislykkedes",
+    "selectionEditFailedTitle": "Ændringen kunne ikke anvendes",
+    "rewriteCopiedTitle": "Rettelsen er kopieret og klar til indsætning"
   },
   "notices": {
     "errorOne": "{{n}} fejl",

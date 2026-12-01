@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Переписать текст",
     "recordingPreset": "Использовать для этой записи",
     "plainDictation": "Обычная диктовка",
     "settings": "Настройки...",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "Выделите текст, начните запись и скажите, как его изменить. Завершите запись, чтобы применить правку.",
+        "title": "Переписать текст",
+        "source": "Выделенный текст для отправки провайдеру",
+        "instruction": "Введите или продиктуйте указание по правке",
+        "pending": "Переписывание…",
+        "run": "Просмотреть правку",
+        "result": "Текст для замены (выделите, чтобы скопировать)"
+      },
       "hotkey": {
         "title": "Горячая клавиша"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "Расшифровано без постобработки",
     "filePostProcessFailed": "Постобработка не завершилась, поэтому расшифровка сохранена как есть.",
     "fileTranscriptionFailedTitle": "Ошибка транскрипции файла",
-    "transcriptionFailedTitle": "Ошибка транскрипции"
+    "transcriptionFailedTitle": "Ошибка транскрипции",
+    "selectionEditFailedTitle": "Не удалось применить правку",
+    "rewriteCopiedTitle": "Правка скопирована для вставки"
   },
   "notices": {
     "errorOne": "{{n}} ошибка",

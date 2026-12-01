@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Tekst herschrijven",
     "recordingPreset": "Gebruiken voor deze opname",
     "plainDictation": "Gewoon dicteren",
     "settings": "Instellingen...",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "Selecteer de tekst, start de opname en zeg hoe je de tekst wilt aanpassen. Stop de opname om de wijziging toe te passen.",
+        "title": "Tekst herschrijven",
+        "source": "Geselecteerde tekst om naar je aanbieder te sturen",
+        "instruction": "Typ of dicteer je bewerkingsinstructie",
+        "pending": "Bezig met herschrijven…",
+        "run": "Herschrijving bekijken",
+        "result": "Vervangende tekst (selecteer om te kopiëren)"
+      },
       "hotkey": {
         "title": "Sneltoets"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "Getranscribeerd zonder naverwerking",
     "filePostProcessFailed": "De naverwerking is niet voltooid, dus de transcriptie is ongewijzigd opgeslagen.",
     "fileTranscriptionFailedTitle": "Transcriptie van bestand mislukt",
-    "transcriptionFailedTitle": "Transcriptie mislukt"
+    "transcriptionFailedTitle": "Transcriptie mislukt",
+    "selectionEditFailedTitle": "Bewerking kon niet worden toegepast",
+    "rewriteCopiedTitle": "Wijziging gekopieerd, klaar om te plakken"
   },
   "notices": {
     "errorOne": "{{n}} fout",

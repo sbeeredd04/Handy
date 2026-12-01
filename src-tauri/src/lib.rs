@@ -24,6 +24,7 @@ pub mod portable;
 #[cfg(target_os = "linux")]
 mod primary_selection;
 mod secure_input;
+mod selection_edit;
 mod settings;
 mod shortcut;
 mod signal_handle;
@@ -688,6 +689,7 @@ pub fn run(cli_args: CliArgs) {
 
     let specta_builder = Builder::<tauri::Wry>::new()
         .commands(collect_commands![
+            selection_edit::preview_selection_edit,
             tray::recording_prompt_name,
             tray::show_recording_preset_menu,
             tray::finish_recording_preset_menu,

@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Metni yeniden yaz",
     "recordingPreset": "Bu kayıtta kullan",
     "plainDictation": "Normal dikte",
     "settings": "Ayarlar...",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "Metni seçin, kaydı başlatın ve nasıl düzenlenmesini istediğinizi söyleyin. Değişikliği uygulamak için kaydı bitirin.",
+        "title": "Metni yeniden yaz",
+        "source": "Sağlayıcınıza gönderilecek seçili metin",
+        "instruction": "Düzenleme talimatınızı yazın veya söyleyin",
+        "pending": "Yeniden yazılıyor…",
+        "run": "Yeniden yazımı önizle",
+        "result": "Yeni metin (kopyalamak için seçin)"
+      },
       "hotkey": {
         "title": "Kısayol Tuşu"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "Son işlem olmadan yazıya döküldü",
     "filePostProcessFailed": "Son işlem tamamlanmadı, bu yüzden metin olduğu gibi kaydedildi.",
     "fileTranscriptionFailedTitle": "Dosya transkripsiyonu başarısız oldu",
-    "transcriptionFailedTitle": "Transkripsiyon başarısız oldu"
+    "transcriptionFailedTitle": "Transkripsiyon başarısız oldu",
+    "selectionEditFailedTitle": "Düzenleme uygulanamadı",
+    "rewriteCopiedTitle": "Düzenleme kopyalandı, yapıştırabilirsiniz"
   },
   "notices": {
     "errorOne": "{{n}} hata",

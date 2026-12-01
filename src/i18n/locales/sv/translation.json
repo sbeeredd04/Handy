@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Skriv om text",
     "recordingPreset": "Använd för den här inspelningen",
     "plainDictation": "Vanlig diktering",
     "settings": "Inställningar...",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "Markera texten, starta inspelningen och säg hur du vill ändra texten. Avsluta inspelningen för att tillämpa ändringen.",
+        "title": "Skriv om text",
+        "source": "Markerad text att skicka till din leverantör",
+        "instruction": "Skriv eller diktera din redigeringsinstruktion",
+        "pending": "Skriver om…",
+        "run": "Förhandsvisa omskrivningen",
+        "result": "Ersättningstext (markera för att kopiera)"
+      },
       "hotkey": {
         "title": "Snabbkommando"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "Transkriberat utan efterbearbetning",
     "filePostProcessFailed": "Efterbearbetningen slutfördes inte, så transkriptionen sparades som den är.",
     "fileTranscriptionFailedTitle": "Transkriptionen av filen misslyckades",
-    "transcriptionFailedTitle": "Transkriptionen misslyckades"
+    "transcriptionFailedTitle": "Transkriptionen misslyckades",
+    "selectionEditFailedTitle": "Ändringen kunde inte tillämpas",
+    "rewriteCopiedTitle": "Ändringen har kopierats för inklistring"
   },
   "notices": {
     "errorOne": "{{n}} fel",

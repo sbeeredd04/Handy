@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Přeformulovat text",
     "recordingPreset": "Použít pro tento záznam",
     "plainDictation": "Prosté diktování",
     "settings": "Nastavení...",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "Vyberte text, spusťte nahrávání a řekněte, jak ho chcete upravit. Ukončením nahrávání změnu použijete.",
+        "title": "Přeformulovat text",
+        "source": "Vybraný text k odeslání poskytovateli",
+        "instruction": "Napište nebo nadiktujte pokyn k úpravě",
+        "pending": "Probíhá úprava…",
+        "run": "Zobrazit návrh úpravy",
+        "result": "Náhradní text (vyberte ke zkopírování)"
+      },
       "hotkey": {
         "title": "Klávesová zkratka"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "Přepsáno bez následného zpracování",
     "filePostProcessFailed": "Následné zpracování se nedokončilo, takže byl přepis uložen beze změn.",
     "fileTranscriptionFailedTitle": "Přepis souboru selhal",
-    "transcriptionFailedTitle": "Přepis selhal"
+    "transcriptionFailedTitle": "Přepis selhal",
+    "selectionEditFailedTitle": "Úpravu se nepodařilo použít",
+    "rewriteCopiedTitle": "Úprava zkopírována k vložení"
   },
   "notices": {
     "errorOne": "{{n}} chyba",

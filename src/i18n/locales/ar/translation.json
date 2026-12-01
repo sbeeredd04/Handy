@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "إعادة صياغة النص",
     "recordingPreset": "استخدم لهذا التسجيل",
     "plainDictation": "إملاء عادي",
     "settings": "الإعدادات...",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "حدد النص الذي تريد تغييره، ثم ابدأ التسجيل وقل كيف تريد تعديله. أنهِ التسجيل لتطبيق التعديل.",
+        "title": "إعادة صياغة النص",
+        "source": "النص المحدد لإرساله إلى مزوّد الخدمة",
+        "instruction": "اكتب تعليمات التعديل أو أملِها",
+        "pending": "جارٍ إعادة الصياغة…",
+        "run": "معاينة الصياغة",
+        "result": "النص البديل (حدده لنسخه)"
+      },
       "hotkey": {
         "title": "مفتاح الاختصار"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "نُسخ بدون معالجة لاحقة",
     "filePostProcessFailed": "لم تكتمل المعالجة اللاحقة، لذا حُفظ النص المنسوخ كما هو.",
     "fileTranscriptionFailedTitle": "فشل التفريغ النصي للملف",
-    "transcriptionFailedTitle": "فشل التفريغ النصي"
+    "transcriptionFailedTitle": "فشل التفريغ النصي",
+    "selectionEditFailedTitle": "تعذّر تطبيق التعديل",
+    "rewriteCopiedTitle": "تم نسخ التعديل، الصقه لتطبيقه"
   },
   "notices": {
     "errorOne": "{{n}} خطأ",

@@ -3,6 +3,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { RefreshCcw } from "lucide-react";
 import { commands, type PostProcessApiFormat } from "@/bindings";
 
+import { SelectionEditor } from "./SelectionEditor";
 import { Alert } from "../../ui/Alert";
 import {
   Dropdown,
@@ -463,6 +464,7 @@ export const PostProcessingSettingsPrompts = React.memo(
 PostProcessingSettingsPrompts.displayName = "PostProcessingSettingsPrompts";
 
 export const PostProcessingSettings: React.FC = () => {
+  const { getSetting } = useSettings();
   const { t } = useTranslation();
 
   return (
@@ -482,6 +484,11 @@ export const PostProcessingSettings: React.FC = () => {
       <SettingsGroup title={t("settings.postProcessing.prompts.title")}>
         <PostProcessingSettingsPrompts />
       </SettingsGroup>
+      {getSetting("post_process_enabled") && (
+        <SettingsGroup title={t("settings.postProcessing.rewrite.title")}>
+          <SelectionEditor />
+        </SettingsGroup>
+      )}
     </div>
   );
 };

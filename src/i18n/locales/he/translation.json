@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "שכתוב טקסט",
     "recordingPreset": "שימוש בהקלטה זו",
     "plainDictation": "הכתבה רגילה",
     "settings": "הגדרות...",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "בחרו את הטקסט, התחילו להקליט ואמרו כיצד לערוך אותו. סיימו את ההקלטה כדי להחיל את השינוי.",
+        "title": "שכתוב טקסט",
+        "source": "הטקסט שנבחר לשליחה לספק",
+        "instruction": "אפשר להקליד או להכתיב את הוראת העריכה",
+        "pending": "הטקסט משוכתב…",
+        "run": "תצוגה מקדימה של השכתוב",
+        "result": "טקסט חלופי (יש לסמן כדי להעתיק)"
+      },
       "hotkey": {
         "title": "קיצור מקשים"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "תומלל ללא עיבוד משלים",
     "filePostProcessFailed": "העיבוד המשלים לא הסתיים, ולכן התמלול נשמר כפי שהוא.",
     "fileTranscriptionFailedTitle": "תמלול הקובץ נכשל",
-    "transcriptionFailedTitle": "התמלול נכשל"
+    "transcriptionFailedTitle": "התמלול נכשל",
+    "selectionEditFailedTitle": "לא ניתן היה להחיל את העריכה",
+    "rewriteCopiedTitle": "העריכה הועתקה ומוכנה להדבקה"
   },
   "notices": {
     "errorOne": "{{n}} שגיאה",

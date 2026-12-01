@@ -143,6 +143,8 @@ const ANTHROPIC_MAX_TOKENS: u32 = 4096;
 
 #[derive(Debug, Serialize)]
 struct AnthropicMessagesRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    system: Option<String>,
     model: String,
     max_tokens: u32,
     messages: Vec<ChatMessage>,
@@ -411,7 +413,7 @@ pub async fn send_chat_completion(
     disable_reasoning: bool,
 ) -> Result<Option<String>, String> {
     if provider.api_format == PostProcessApiFormat::Anthropic {
-        return send_anthropic_message(provider, api_key, model, prompt).await;
+        return send_anthropic_message(provider, api_key, model, prompt, None).await;
     }
 
     send_chat_completion_with_schema(
@@ -584,11 +586,12 @@ pub async fn send_chat_completion_with_schema(
 /// provider and a custom provider set to it). None of them use structured
 /// output, and thinking is off unless requested, so no reasoning fields are
 /// needed.
-async fn send_anthropic_message(
+pub(crate) async fn send_anthropic_message(
     provider: &PostProcessProvider,
     api_key: String,
     model: &str,
     prompt: String,
+    system: Option<String>,
 ) -> Result<Option<String>, String> {
     let url = format!("{}/messages", provider.base_url.trim_end_matches('/'));
 
@@ -598,6 +601,7 @@ async fn send_anthropic_message(
     );
 
     let request_body = AnthropicMessagesRequest {
+        system,
         model: model.to_string(),
         max_tokens: ANTHROPIC_MAX_TOKENS,
         messages: vec![ChatMessage {
@@ -970,6 +974,7 @@ mod tests {
     #[test]
     fn anthropic_request_carries_required_max_tokens() {
         let request = AnthropicMessagesRequest {
+            system: None,
             model: "claude-haiku".to_string(),
             max_tokens: ANTHROPIC_MAX_TOKENS,
             messages: vec![ChatMessage {

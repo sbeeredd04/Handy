@@ -470,8 +470,10 @@ const RecordingOverlay: React.FC = () => {
       streamText.committed.length > 0 || streamText.tentative.length > 0;
     const working = !liveNotice && phase === "working";
     // A notice keeps the transcript; with none, the panel explains the notice.
+    const showRewriteDetail =
+      liveNotice?.code === "SelectionEditFailed" && !!liveNotice.detail;
     const noticeText =
-      liveNotice && !hasText
+      liveNotice && (!hasText || showRewriteDetail)
         ? (noticeDisplay(liveNotice.code).explanation?.(t) ?? liveNotice.detail)
         : null;
     // While listening, a slow model load opens the panel with a notice where the
@@ -515,10 +517,14 @@ const RecordingOverlay: React.FC = () => {
                     </span>
                   )}
                   {noticeText && <span className="ndetail">{noticeText}</span>}
-                  <span className="committed">
-                    {streamText.committed ? streamText.committed + " " : ""}
-                  </span>
-                  <span className="tentative">{streamText.tentative}</span>
+                  {!showRewriteDetail && (
+                    <>
+                      <span className="committed">
+                        {streamText.committed ? streamText.committed + " " : ""}
+                      </span>
+                      <span className="tentative">{streamText.tentative}</span>
+                    </>
+                  )}
                   {/* Drop the blinking caret once finalizing — it's no longer
                       capturing, and a static spinner conveys the work. */}
                   {!working && !loadingNotice && !liveNotice && (

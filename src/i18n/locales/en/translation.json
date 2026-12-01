@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Rewrite text",
     "recordingPreset": "Use for This Recording",
     "plainDictation": "Plain Dictation",
     "settings": "Settings...",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "Select the text you want to change, start recording, and say how to edit it. Finish recording to apply the rewrite.",
+        "title": "Rewrite text",
+        "source": "Selected text to send to your provider",
+        "instruction": "Type or dictate your editing instruction here",
+        "pending": "Rewriting…",
+        "run": "Preview rewrite",
+        "result": "Replacement text (select to copy)"
+      },
       "hotkey": {
         "title": "Hotkey"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "Transcribed Without Post-Processing",
     "filePostProcessFailed": "Post Process didn't finish, so the transcript was saved as is.",
     "fileTranscriptionFailedTitle": "File Transcription Failed",
-    "transcriptionFailedTitle": "Transcription Failed"
+    "transcriptionFailedTitle": "Transcription Failed",
+    "selectionEditFailedTitle": "Edit Could Not Be Applied",
+    "rewriteCopiedTitle": "Rewrite Copied — Paste to Apply"
   },
   "notices": {
     "errorOne": "{{n}} error",

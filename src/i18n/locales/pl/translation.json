@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Przeredaguj tekst",
     "recordingPreset": "Użyj dla tego nagrania",
     "plainDictation": "Zwykłe dyktowanie",
     "settings": "Ustawienia...",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "Zaznacz tekst, rozpocznij nagrywanie i powiedz, jak go zmienić. Zakończ nagrywanie, aby zastosować zmianę.",
+        "title": "Przeredaguj tekst",
+        "source": "Zaznaczony tekst do wysłania dostawcy",
+        "instruction": "Wpisz lub podyktuj polecenie edycji",
+        "pending": "Przeredagowywanie…",
+        "run": "Podgląd zmian",
+        "result": "Tekst zastępczy (zaznacz, aby skopiować)"
+      },
       "hotkey": {
         "title": "Skrót klawiszowy"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "Przetranskrybowano bez postprocesu",
     "filePostProcessFailed": "Postproces nie został ukończony, więc transkrypcja została zapisana bez zmian.",
     "fileTranscriptionFailedTitle": "Transkrypcja pliku nie powiodła się",
-    "transcriptionFailedTitle": "Transkrypcja nie powiodła się"
+    "transcriptionFailedTitle": "Transkrypcja nie powiodła się",
+    "selectionEditFailedTitle": "Nie można zastosować zmian",
+    "rewriteCopiedTitle": "Zmiana skopiowana, gotowa do wklejenia"
   },
   "notices": {
     "errorOne": "{{n}} błąd",

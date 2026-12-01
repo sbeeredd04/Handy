@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Tulis ulang teks",
     "recordingPreset": "Gunakan untuk rekaman ini",
     "plainDictation": "Dikte biasa",
     "settings": "Pengaturan...",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "Pilih teks, mulai merekam, lalu ucapkan perubahan yang diinginkan. Akhiri rekaman untuk menerapkan perubahan.",
+        "title": "Tulis ulang teks",
+        "source": "Teks terpilih untuk dikirim ke penyedia",
+        "instruction": "Ketik atau diktekan instruksi penyuntingan",
+        "pending": "Menulis ulang…",
+        "run": "Pratinjau hasil suntingan",
+        "result": "Teks pengganti (pilih untuk menyalin)"
+      },
       "hotkey": {
         "title": "Pintasan"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "Ditranskripsi Tanpa Pascaproses",
     "filePostProcessFailed": "Pascaproses tidak selesai, jadi transkrip disimpan apa adanya.",
     "fileTranscriptionFailedTitle": "Transkripsi File Gagal",
-    "transcriptionFailedTitle": "Transkripsi Gagal"
+    "transcriptionFailedTitle": "Transkripsi Gagal",
+    "selectionEditFailedTitle": "Suntingan tidak dapat diterapkan",
+    "rewriteCopiedTitle": "Hasil suntingan disalin, siap ditempel"
   },
   "notices": {
     "errorOne": "{{n}} kesalahan",

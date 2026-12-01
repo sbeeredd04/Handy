@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Szöveg átírása",
     "recordingPreset": "Használat ehhez a felvételhez",
     "plainDictation": "Egyszerű diktálás",
     "settings": "Beállítások...",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "Jelölje ki a szöveget, indítsa el a felvételt, és mondja el, hogyan módosítsuk. A módosítás alkalmazásához fejezze be a felvételt.",
+        "title": "Szöveg átírása",
+        "source": "A szolgáltatónak elküldendő kijelölt szöveg",
+        "instruction": "Írja be vagy diktálja a szerkesztési utasítást",
+        "pending": "Átírás…",
+        "run": "Átírás előnézete",
+        "result": "Helyettesítő szöveg (másoláshoz jelölje ki)"
+      },
       "hotkey": {
         "title": "Billentyűparancs"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "Átírva utófeldolgozás nélkül",
     "filePostProcessFailed": "Az utófeldolgozás nem fejeződött be, ezért az eredeti átirat lett mentve.",
     "fileTranscriptionFailedTitle": "A fájl átírása sikertelen",
-    "transcriptionFailedTitle": "Az átírás sikertelen"
+    "transcriptionFailedTitle": "Az átírás sikertelen",
+    "selectionEditFailedTitle": "A módosítás nem alkalmazható",
+    "rewriteCopiedTitle": "A módosítás másolva, beilleszthető"
   },
   "notices": {
     "errorOne": "{{n}} hiba",

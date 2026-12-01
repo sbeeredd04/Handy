@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Переписати текст",
     "recordingPreset": "Використати для цього запису",
     "plainDictation": "Звичайне диктування",
     "settings": "Налаштування...",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "Виділіть текст, почніть запис і скажіть, як його змінити. Завершіть запис, щоб застосувати правку.",
+        "title": "Переписати текст",
+        "source": "Виділений текст для надсилання постачальнику",
+        "instruction": "Введіть або продиктуйте вказівку щодо редагування",
+        "pending": "Переписування…",
+        "run": "Переглянути зміни",
+        "result": "Текст для заміни (виділіть, щоб скопіювати)"
+      },
       "hotkey": {
         "title": "Гаряча клавіша"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "Розшифровано без постобробки",
     "filePostProcessFailed": "Постобробка не завершилася, тому розшифровку збережено як є.",
     "fileTranscriptionFailedTitle": "Помилка транскрипції файлу",
-    "transcriptionFailedTitle": "Помилка транскрипції"
+    "transcriptionFailedTitle": "Помилка транскрипції",
+    "selectionEditFailedTitle": "Не вдалося застосувати зміни",
+    "rewriteCopiedTitle": "Правку скопійовано для вставлення"
   },
   "notices": {
     "errorOne": "{{n}} помилка",

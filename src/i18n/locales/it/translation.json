@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Riscrivi testo",
     "recordingPreset": "Usa per questa registrazione",
     "plainDictation": "Dettatura semplice",
     "settings": "Impostazioni...",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "Seleziona il testo, avvia la registrazione e descrivi la modifica desiderata. Termina la registrazione per applicarla.",
+        "title": "Riscrivi testo",
+        "source": "Testo selezionato da inviare al fornitore",
+        "instruction": "Scrivi o detta le istruzioni di modifica",
+        "pending": "Riscrittura in corso…",
+        "run": "Anteprima della riscrittura",
+        "result": "Testo sostitutivo (selezionalo per copiarlo)"
+      },
       "hotkey": {
         "title": "Tasto di scelta rapida"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "Trascritto senza post-elaborazione",
     "filePostProcessFailed": "La post-elaborazione non è terminata, quindi la trascrizione è stata salvata così com'è.",
     "fileTranscriptionFailedTitle": "Trascrizione del file non riuscita",
-    "transcriptionFailedTitle": "Trascrizione non riuscita"
+    "transcriptionFailedTitle": "Trascrizione non riuscita",
+    "selectionEditFailedTitle": "Impossibile applicare la modifica",
+    "rewriteCopiedTitle": "Revisione copiata, pronta da incollare"
   },
   "notices": {
     "errorOne": "{{n}} errore",

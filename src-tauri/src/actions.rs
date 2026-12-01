@@ -108,35 +108,75 @@ const POST_PROCESS_TIMEOUT: Duration = Duration::from_secs(60);
 /// Bumped per recording session, so a late paste from an earlier session
 /// doesn't reset the tray or hide the overlay of a newer one.
 static RECORDING_SESSION: AtomicU64 = AtomicU64::new(0);
-static RECORDING_PRESET: std::sync::Mutex<Option<(u64, String)>> = std::sync::Mutex::new(None);
-
-pub(crate) fn recording_preset() -> Option<(u64, String)> {
-    RECORDING_PRESET.lock().ok()?.clone()
+struct RecordingPreset {
+    session: u64,
+    binding: String,
+    #[cfg(target_os = "macos")]
+    editor: Option<crate::selection_edit::FocusedEditor>,
+    edit_target: Option<Result<crate::selection_edit::Target, String>>,
 }
 
-pub(crate) fn clear_recording_preset() {
-    if let Ok(mut current) = RECORDING_PRESET.lock() {
-        *current = None;
+impl RecordingPreset {
+    fn new(session: u64, binding: String, _enabled: bool) -> Self {
+        let edit_target = crate::selection_edit::capture_for_binding(&binding);
+        Self {
+            session,
+            binding,
+            edit_target,
+            #[cfg(target_os = "macos")]
+            editor: _enabled
+                .then(crate::selection_edit::FocusedEditor::capture)
+                .flatten(),
+        }
     }
+}
+
+static RECORDING_PRESET: std::sync::Mutex<Option<RecordingPreset>> = std::sync::Mutex::new(None);
+
+pub(crate) fn recording_preset() -> Option<(u64, String)> {
+    RECORDING_PRESET
+        .lock()
+        .ok()?
+        .as_ref()
+        .map(|preset| (preset.session, preset.binding.clone()))
 }
 
 pub(crate) fn switch_recording_preset(app: &AppHandle, session: u64, binding: &str) {
     let settings = get_settings(app);
     if !settings.post_process_enabled
         || (binding != "transcribe"
-            && !binding
-                .strip_prefix("prompt:")
-                .is_some_and(|id| settings.post_process_prompts.iter().any(|p| p.id == id)))
+            && !binding.strip_prefix("prompt:").is_some_and(|id| {
+                crate::selection_edit::is_action(id)
+                    || settings.post_process_prompts.iter().any(|p| p.id == id)
+            }))
     {
         return;
     }
     if let Ok(mut current) = RECORDING_PRESET.lock() {
-        if let Some((owner, choice)) = current.as_mut() {
-            if *owner == session {
-                *choice = binding.to_owned();
-                let _ = app.emit_to("recording_overlay", "recording-preset-changed", ());
+        match current.as_mut() {
+            Some(preset) if preset.session == session && preset.binding != binding => {
+                preset.binding = binding.to_owned();
+                #[cfg(target_os = "macos")]
+                {
+                    preset.edit_target = if binding == "prompt:rewrite_selected_text" {
+                        Some(match &preset.editor {
+                            Some(editor) => editor.selection(),
+                            None => crate::selection_edit::Target::capture(),
+                        })
+                    } else {
+                        None
+                    };
+                }
             }
+            _ => return,
         }
+    }
+    let _ = app.emit_to("recording_overlay", "recording-preset-changed", ());
+}
+
+pub(crate) fn clear_recording_preset() {
+    if let Ok(mut current) = RECORDING_PRESET.lock() {
+        *current = None;
     }
 }
 
@@ -171,7 +211,7 @@ struct TranscribeAction {
 const TRANSCRIPTION_FIELD: &str = "transcription";
 
 /// Strip invisible Unicode characters that some LLMs may insert
-fn strip_invisible_chars(s: &str) -> String {
+pub(crate) fn strip_invisible_chars(s: &str) -> String {
     s.replace(['\u{200B}', '\u{200C}', '\u{200D}', '\u{FEFF}'], "")
 }
 
@@ -179,7 +219,7 @@ fn strip_invisible_chars(s: &str) -> String {
 /// reasoning, and some local servers put the reasoning text into `content`
 /// instead of a separate field — without this the user would get the model's
 /// chain of thought pasted along with the cleaned transcription.
-fn strip_think_block(s: &str) -> &str {
+pub(crate) fn strip_think_block(s: &str) -> &str {
     if let Some(rest) = s.trim_start().strip_prefix("<think>") {
         if let Some(end) = rest.find("</think>") {
             return rest[end + "</think>".len()..].trim_start();
@@ -611,7 +651,11 @@ impl ShortcutAction for TranscribeAction {
             } else {
                 binding_id.clone()
             };
-            *preset = Some((session, choice));
+            *preset = Some(RecordingPreset::new(
+                session,
+                choice,
+                settings.post_process_enabled,
+            ));
         }
         let tray_started = Instant::now();
         set_tray_state(app, TrayIconState::Recording);
@@ -792,11 +836,12 @@ impl ShortcutAction for TranscribeAction {
         play_feedback_sound(app, SoundType::Stop);
 
         let binding_id = binding_id.to_string(); // Clone binding_id for the async task
-        let choice = RECORDING_PRESET
+        let (choice, edit_target) = RECORDING_PRESET
             .lock()
             .ok()
             .and_then(|mut current| current.take())
-            .map(|(_, binding)| binding);
+            .map(|preset| (Some(preset.binding), preset.edit_target))
+            .unwrap_or_default();
         let post_process = choice
             .as_deref()
             .map_or(self.post_process, |binding| binding != "transcribe");
@@ -905,6 +950,100 @@ impl ShortcutAction for TranscribeAction {
                                     show_processing_overlay(&ah);
                                 }
                             }
+                            if let Some(captured) = edit_target {
+                                let session_settings = get_settings(&ah);
+                                // This path must never fall through to ordinary paste: a
+                                // raw instruction would overwrite the user's selection.
+                                let cancelled = || rm.was_cancelled_since(cancel_generation);
+                                let mut replacement = None;
+                                let mut failure_notice = NoticeCode::SelectionEditFailed;
+                                let result = match captured {
+                                    Err(message) => Err(message),
+                                    Ok(target) if !target.is_current() => {
+                                        Err("The selection changed before the edit could start."
+                                            .into())
+                                    }
+                                    Ok(target) => {
+                                        let operation = crate::selection_edit::rewrite(
+                                            &session_settings,
+                                            &target.text,
+                                            &transcription,
+                                        );
+                                        match complete_unless_cancelled(operation, cancelled).await
+                                        {
+                                            Some(Ok(text)) if !cancelled() => {
+                                                let applied = target.replace(&text);
+                                                let copy = if session_settings.clipboard_handling == crate::settings::ClipboardHandling::CopyToClipboard {
+                                                    crate::clipboard::write_text_to_clipboard(&ah, &text).map(|_| true)
+                                                } else { Ok(false) };
+                                                replacement = Some(text);
+                                                if !applied && copy == Ok(true) {
+                                                    failure_notice = NoticeCode::RewriteCopied;
+                                                    Err("The rewrite was copied. Paste it into the text you want to replace.".into())
+                                                } else if let Err(error) = copy {
+                                                    Err(format!(
+                                                        "Could not copy the rewrite: {error}"
+                                                    ))
+                                                } else if applied {
+                                                    Ok(())
+                                                } else {
+                                                    Err("The selection changed or this app does not allow accessible editing.".into())
+                                                }
+                                            }
+                                            Some(Err(message)) => Err(message),
+                                            _ => {
+                                                utils::hide_recording_overlay(&ah);
+                                                set_tray_state(&ah, TrayIconState::Idle);
+                                                return;
+                                            }
+                                        }
+                                    }
+                                };
+                                let has_replacement = replacement.is_some();
+                                let saved = wav_saved
+                                    && hm
+                                        .save_entry(
+                                            file_name,
+                                            transcription,
+                                            true,
+                                            replacement,
+                                            Some(
+                                                crate::selection_edit::system_instruction(
+                                                    &session_settings,
+                                                )
+                                                .into(),
+                                            ),
+                                            language,
+                                        )
+                                        .map_err(|err| {
+                                            error!("Failed to save selection edit: {err}")
+                                        })
+                                        .is_ok();
+                                let outcome = match result {
+                                    Ok(()) => {
+                                        notices::clear(&ah, NoticeSource::Dictation);
+                                        utils::hide_recording_overlay(&ah);
+                                        TranscriptionOutcome::Typed
+                                    }
+                                    Err(mut message) => {
+                                        if saved && has_replacement {
+                                            message.push_str(
+                                                " The replacement is available in History.",
+                                            );
+                                        }
+                                        notices::raise(
+                                            &ah,
+                                            Notice::new(failure_notice, NoticeSource::Dictation)
+                                                .with_detail(message),
+                                        );
+                                        TranscriptionOutcome::Failed
+                                    }
+                                };
+                                set_tray_state(&ah, TrayIconState::Idle);
+                                emit_transcription_complete(&ah, outcome, sample_count, stop_time);
+                                return;
+                            }
+
                             let Some(processed) = complete_unless_cancelled(
                                 process_with_prompt(
                                     &ah,

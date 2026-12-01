@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "Reescriu el text",
     "recordingPreset": "Utilitza per a aquest enregistrament",
     "plainDictation": "Dictat simple",
     "settings": "Configuració...",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "Seleccioneu el text, inicieu la gravació i digueu com voleu canviar-lo. Acabeu la gravació per aplicar el canvi.",
+        "title": "Reescriu el text",
+        "source": "Text seleccionat per enviar al proveïdor",
+        "instruction": "Escriviu o dicteu la instrucció d’edició",
+        "pending": "S’està reescrivint…",
+        "run": "Previsualitza la reescriptura",
+        "result": "Text de substitució (seleccioneu-lo per copiar-lo)"
+      },
       "hotkey": {
         "title": "Drecera de teclat"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "Transcrit sense postprocessament",
     "filePostProcessFailed": "El postprocessament no ha acabat, així que la transcripció s'ha desat tal qual.",
     "fileTranscriptionFailedTitle": "La transcripció del fitxer ha fallat",
-    "transcriptionFailedTitle": "La transcripció ha fallat"
+    "transcriptionFailedTitle": "La transcripció ha fallat",
+    "selectionEditFailedTitle": "No s’ha pogut aplicar l’edició",
+    "rewriteCopiedTitle": "Revisió copiada, a punt per enganxar"
   },
   "notices": {
     "errorOne": "{{n}} error",

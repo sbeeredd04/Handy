@@ -1,0 +1,145 @@
+// Capture only the selected range of the focused accessible control. AX targets
+// the retained element directly, avoiding clipboard changes and synthetic keys.
+#include <ApplicationServices/ApplicationServices.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct {
+    AXUIElementRef element;
+    CFRange range;
+    CFStringRef text;
+} HandySelection;
+
+static CFTypeRef attribute(AXUIElementRef element, CFStringRef key, CFTypeID type) {
+    CFTypeRef value = NULL;
+    if (AXUIElementCopyAttributeValue(element, key, &value) != kAXErrorSuccess || !value)
+        return NULL;
+    if (CFGetTypeID(value) == type) return value;
+    CFRelease(value);
+    return NULL;
+}
+
+void handy_selection_drop(HandySelection *selection) {
+    if (!selection) return;
+    if (selection->text) CFRelease(selection->text);
+    if (selection->element) CFRelease(selection->element);
+    free(selection);
+}
+
+static bool secure_editor(AXUIElementRef element) {
+    CFStringRef subrole = attribute(element, kAXSubroleAttribute, CFStringGetTypeID());
+    Boolean secure = subrole && CFEqual(subrole, kAXSecureTextFieldSubrole);
+    if (subrole) CFRelease(subrole);
+    return secure;
+
+}
+
+AXUIElementRef handy_focused_editor(void) {
+    AXUIElementRef system = AXUIElementCreateSystemWide();
+    if (!system) return NULL;
+    AXUIElementRef element = (AXUIElementRef)attribute(system,
+        kAXFocusedUIElementAttribute, AXUIElementGetTypeID());
+    CFRelease(system);
+    if (!element) return NULL;
+    if (secure_editor(element)) { CFRelease(element); return NULL; }
+    return element;
+}
+
+void handy_editor_drop(AXUIElementRef element) { CFRelease(element); }
+
+HandySelection *handy_selection_capture_from(AXUIElementRef element) {
+    if (!element) return NULL;
+    CFRetain(element);
+    HandySelection *snapshot = calloc(1, sizeof(HandySelection));
+    if (!snapshot) { CFRelease(element); return NULL; }
+    snapshot->element = element;
+    AXValueRef range = (AXValueRef)attribute(element, kAXSelectedTextRangeAttribute, AXValueGetTypeID());
+    bool valid_range = range && AXValueGetValue(range, kAXValueCFRangeType, &snapshot->range);
+    if (!valid_range) snapshot->range = CFRangeMake(kCFNotFound, 0);
+    snapshot->text = attribute(element, kAXSelectedTextAttribute, CFStringGetTypeID());
+    if (snapshot->text && CFStringGetLength(snapshot->text) == 0) {
+        CFRelease(snapshot->text);
+        snapshot->text = NULL;
+    }
+    if (!snapshot->text && valid_range && snapshot->range.length > 0) {
+        CFTypeRef selected = NULL;
+        if (AXUIElementCopyParameterizedAttributeValue(element, kAXStringForRangeParameterizedAttribute, range, &selected) == kAXErrorSuccess && selected) {
+            if (CFGetTypeID(selected) == CFStringGetTypeID()) snapshot->text = selected;
+            else CFRelease(selected);
+        }
+    }
+    if (range) CFRelease(range);
+    if ((valid_range && snapshot->range.length <= 0) || !snapshot->text || CFStringGetLength(snapshot->text) == 0) {
+        handy_selection_drop(snapshot);
+        return NULL;
+    }
+    return snapshot;
+}
+
+// Electron can expose only a window until an assistive client asks for its
+// accessibility tree. Resolve the editor in the original application only.
+HandySelection *handy_rewrite_selection(AXUIElementRef original) {
+    if (!original || secure_editor(original)) return NULL;
+    HandySelection *selection = handy_selection_capture_from(original);
+    if (selection) return selection;
+    pid_t pid = 0;
+    if (AXUIElementGetPid(original, &pid) != kAXErrorSuccess || pid <= 0) return NULL;
+    AXUIElementRef app = AXUIElementCreateApplication(pid);
+    if (!app) return NULL;
+    if (AXUIElementSetAttributeValue(app, CFSTR("AXManualAccessibility"), kCFBooleanTrue) == kAXErrorSuccess) {
+        AXUIElementRef editor = (AXUIElementRef)attribute(app, kAXFocusedUIElementAttribute, AXUIElementGetTypeID());
+        if (editor) {
+            if (!secure_editor(editor)) selection = handy_selection_capture_from(editor);
+            CFRelease(editor);
+        }
+    }
+    CFRelease(app);
+    return selection;
+}
+
+HandySelection *handy_selection_capture(void) {
+    AXUIElementRef editor = handy_focused_editor();
+    if (!editor) return NULL;
+    HandySelection *selection = handy_selection_capture_from(editor);
+    CFRelease(editor);
+    return selection;
+}
+
+char *handy_selection_text(const HandySelection *snapshot) {
+    CFIndex size = CFStringGetMaximumSizeForEncoding(CFStringGetLength(snapshot->text), kCFStringEncodingUTF8) + 1;
+    char *out = malloc(size);
+    if (out && CFStringGetCString(snapshot->text, out, size, kCFStringEncodingUTF8)) {
+        // Reject embedded NUL rather than editing a truncated source.
+        CFStringRef decoded = CFStringCreateWithCString(NULL, out, kCFStringEncodingUTF8);
+        bool exact = decoded && CFEqual(decoded, snapshot->text);
+        if (decoded) CFRelease(decoded);
+        if (exact) return out;
+    }
+    free(out);
+    return NULL;
+}
+
+void handy_selection_free_text(char *text) { free(text); }
+
+bool handy_selection_is_current(const HandySelection *snapshot) {
+    HandySelection *current = handy_selection_capture();
+    if (!current) return false;
+    bool same = CFEqual(snapshot->element, current->element)
+        && snapshot->range.location == current->range.location
+        && snapshot->range.length == current->range.length
+        && CFEqual(snapshot->text, current->text);
+    handy_selection_drop(current);
+    return same;
+}
+
+bool handy_selection_replace(const HandySelection *snapshot, const char *replacement) {
+    // Some editors expose the selection as text only. It can be rewritten
+    // for the clipboard, but identical text can occur in multiple ranges.
+    if (snapshot->range.location == kCFNotFound || !handy_selection_is_current(snapshot)) return false;
+
+    CFStringRef value = CFStringCreateWithCString(NULL, replacement, kCFStringEncodingUTF8);
+    if (!value) return false;
+    AXError result = AXUIElementSetAttributeValue(snapshot->element, kAXSelectedTextAttribute, value);
+    CFRelease(value);
+    return result == kAXErrorSuccess;
+}

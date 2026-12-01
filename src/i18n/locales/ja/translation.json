@@ -1,5 +1,6 @@
 {
   "tray": {
+    "rewriteSelectedText": "テキストを書き換える",
     "recordingPreset": "この録音に使用",
     "plainDictation": "通常の音声入力",
     "settings": "設定…",
@@ -630,6 +631,15 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "voiceInstruction": "テキストを選択し、録音を開始して変更内容を話してください。録音を終了すると変更が適用されます。",
+        "title": "テキストを書き換える",
+        "source": "プロバイダーに送信する選択テキスト",
+        "instruction": "編集の指示を入力または口述してください",
+        "pending": "書き換え中…",
+        "run": "書き換えをプレビュー",
+        "result": "置換後のテキスト（選択してコピー）"
+      },
       "hotkey": {
         "title": "ショートカット"
       },
@@ -959,7 +969,9 @@
     "filePostProcessFailedTitle": "後処理なしで文字起こししました",
     "filePostProcessFailed": "後処理が完了しなかったため、文字起こしをそのまま保存しました。",
     "fileTranscriptionFailedTitle": "ファイルの文字起こしに失敗しました",
-    "transcriptionFailedTitle": "文字起こしに失敗しました"
+    "transcriptionFailedTitle": "文字起こしに失敗しました",
+    "selectionEditFailedTitle": "編集を適用できませんでした",
+    "rewriteCopiedTitle": "修正をコピーしました。貼り付けてください"
   },
   "notices": {
     "errorOne": "エラー {{n}} 件",

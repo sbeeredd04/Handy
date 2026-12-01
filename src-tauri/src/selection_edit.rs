@@ -111,9 +111,12 @@ pub async fn preview_selection_edit(
     rewrite(&get_settings(&app), &source, &instruction).await
 }
 
-pub(crate) fn capture_for_binding(binding: &str) -> Option<Result<Target, String>> {
+pub(crate) fn capture_for_binding(
+    binding: &str,
+    allow_copy: bool,
+) -> Option<Result<Target, String>> {
     (binding.strip_prefix(crate::settings::PROMPT_BINDING_PREFIX) == Some(PRESET_ID))
-        .then(Target::capture)
+        .then(|| Target::capture(allow_copy))
 }
 
 #[cfg(target_os = "macos")]
@@ -125,15 +128,20 @@ mod native {
         fn handy_focused_editor() -> *mut c_void;
         fn handy_editor_drop(editor: *mut c_void);
         fn handy_selection_capture_from(editor: *mut c_void) -> *mut c_void;
+        fn handy_frontmost_pid() -> i32;
+        fn handy_capture_by_copy(editor: *mut c_void, host: i32) -> *mut c_void;
         fn handy_rewrite_selection(editor: *mut c_void) -> *mut c_void;
 
         fn handy_selection_drop(target: *mut c_void);
         fn handy_selection_text(target: *mut c_void) -> *mut c_char;
         fn handy_selection_free_text(text: *mut c_char);
-        fn handy_selection_is_current(target: *mut c_void) -> bool;
+        fn handy_selection_prepare(target: *mut c_void, allow_copy: bool) -> bool;
         fn handy_selection_replace(target: *mut c_void, replacement: *const c_char) -> bool;
     }
-    pub(crate) struct FocusedEditor(NonNull<c_void>);
+    pub(crate) struct FocusedEditor {
+        handle: NonNull<c_void>,
+        host: i32,
+    }
     unsafe impl Send for FocusedEditor {}
     impl FocusedEditor {
         pub fn capture() -> Result<Self, String> {
@@ -143,27 +151,38 @@ mod native {
             if unsafe { AXIsProcessTrusted() } == 0 {
                 return Err("Allow Handy in System Settings → Privacy & Security → Accessibility, then select the text and try again.".into());
             }
+            let host = unsafe { handy_frontmost_pid() };
             NonNull::new(unsafe { handy_focused_editor() })
-                .map(Self)
+                .filter(|_| host > 0 && host == unsafe { handy_frontmost_pid() })
+                .map(|handle| Self { handle, host })
                 .ok_or_else(|| "Select editable text in the frontmost app before recording.".into())
         }
         pub fn selected_range(&self) -> Option<Target> {
             if crate::secure_input::is_enabled_now() {
                 return None;
             }
-            let raw = unsafe { handy_selection_capture_from(self.0.as_ptr()) };
+            let raw = unsafe { handy_selection_capture_from(self.handle.as_ptr()) };
             NonNull::new(raw).and_then(|handle| Target::from_handle(handle.as_ptr()).ok())
         }
-        pub fn selection(&self) -> Result<Target, String> {
+        pub fn selection(&self, allow_copy: bool) -> Result<Target, String> {
             if crate::secure_input::is_enabled_now() {
                 return Err("Secure input is active.".into());
             }
-            Target::from_handle(unsafe { handy_rewrite_selection(self.0.as_ptr()) })
+            let native = unsafe { handy_rewrite_selection(self.handle.as_ptr()) };
+            if !native.is_null() || !allow_copy || crate::secure_input::is_enabled_now() {
+                return Target::from_handle(native);
+            }
+            let copied = unsafe { handy_capture_by_copy(self.handle.as_ptr(), self.host) };
+            log::debug!(
+                "Rewrite Copy fallback captured a fresh selection: {}",
+                !copied.is_null()
+            );
+            Target::from_handle(copied)
         }
     }
     impl Drop for FocusedEditor {
         fn drop(&mut self) {
-            unsafe { handy_editor_drop(self.0.as_ptr()) }
+            unsafe { handy_editor_drop(self.handle.as_ptr()) }
         }
     }
     pub(crate) struct Target {
@@ -181,11 +200,8 @@ mod native {
         }
     }
     impl Target {
-        pub fn capture() -> Result<Self, String> {
-            if crate::secure_input::is_enabled_now() {
-                return Err("Secure input is active.".into());
-            }
-            FocusedEditor::capture()?.selection()
+        pub fn capture(allow_copy: bool) -> Result<Self, String> {
+            FocusedEditor::capture()?.selection(allow_copy)
         }
         fn from_handle(raw_handle: *mut c_void) -> Result<Self, String> {
             if raw_handle.is_null() && unsafe { AXIsProcessTrusted() } == 0 {
@@ -202,9 +218,9 @@ mod native {
             unsafe { handy_selection_free_text(raw.as_ptr()) };
             Ok(target)
         }
-        pub fn is_current(&self) -> bool {
+        pub fn prepare(&mut self, allow_copy: bool) -> bool {
             !crate::secure_input::is_enabled_now()
-                && unsafe { handy_selection_is_current(self.handle.as_ptr()) }
+                && unsafe { handy_selection_prepare(self.handle.as_ptr(), allow_copy) }
         }
         pub fn replace(&self, replacement: &str) -> bool {
             if crate::secure_input::is_enabled_now() {
@@ -224,10 +240,10 @@ pub(crate) struct Target {
 }
 #[cfg(not(target_os = "macos"))]
 impl Target {
-    fn capture() -> Result<Self, String> {
+    fn capture(_allow_copy: bool) -> Result<Self, String> {
         Err("Use Rewrite text in Handy to edit a selection on this platform.".into())
     }
-    pub fn is_current(&self) -> bool {
+    pub fn prepare(&mut self, _allow_copy: bool) -> bool {
         false
     }
     pub fn replace(&self, _replacement: &str) -> bool {

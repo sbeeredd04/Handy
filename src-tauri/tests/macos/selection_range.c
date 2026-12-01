@@ -9,6 +9,12 @@ static CFMutableStringRef document;
 static CFRange selected;
 static AXUIElementRef editor;
 static bool secure;
+static bool copy_enabled;
+static CFStringRef copied_value;
+CFStringRef handy_copy_selected_text(pid_t pid) {
+    assert(pid == getpid());
+    return copy_enabled ? CFRetain(copied_value) : NULL;
+}
 static bool tree_hidden;
 static bool app_focus_only;
 static pid_t foreground_pid;
@@ -64,6 +70,20 @@ int main(void) {
     assert(!handy_rewrite_selection(anchor));
     foreground_pid = getpid();
     HandySelection *target = handy_rewrite_selection(anchor);
+    tree_hidden = true;
+    assert(!handy_capture_by_copy(anchor, getpid()));
+    copy_enabled = true;
+    copied_value = CFSTR("terminal selection");
+    HandySelection *copied = handy_capture_by_copy(anchor, getpid());
+    assert(copied && CFEqual(copied->text, CFSTR("terminal selection")));
+    assert(handy_selection_is_current(copied));
+    assert(!handy_selection_replace(copied, "never auto-paste into a terminal"));
+    foreground_pid = getppid();
+    assert(!handy_selection_is_current(copied));
+    assert(!handy_capture_by_copy(anchor, getpid()));
+    foreground_pid = getpid();
+    handy_selection_drop(copied);
+    tree_hidden = false;
     handy_editor_drop(anchor);
     assert(target && CFEqual(target->text, CFSTR("Tuesday")));
     selected.location = 0;
@@ -74,6 +94,11 @@ int main(void) {
     secure = false;
     assert(handy_selection_replace(target, "Friday"));
     assert(CFEqual(document, CFSTR("Tuesday. Meet Friday afternoon.")));
+    assert(!handy_selection_prepare(target, false));
+    assert(!handy_selection_prepare(target, true));
+    copied_value = CFSTR("Tuesday");
+    assert(handy_selection_prepare(target, true));
+    assert(!handy_selection_replace(target, "Friday"));
     handy_selection_drop(target);
     CFRelease(document);
     CFRelease(editor);

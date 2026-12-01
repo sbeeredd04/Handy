@@ -120,8 +120,8 @@ struct RecordingPreset {
 }
 
 impl RecordingPreset {
-    fn new(session: u64, binding: String, _enabled: bool) -> Self {
-        let edit_target = crate::selection_edit::capture_for_binding(&binding);
+    fn new(session: u64, binding: String, _enabled: bool, allow_copy: bool) -> Self {
+        let edit_target = crate::selection_edit::capture_for_binding(&binding, allow_copy);
         #[cfg(target_os = "macos")]
         let editor =
             (_enabled && edit_target.is_none()).then(crate::selection_edit::FocusedEditor::capture);
@@ -171,7 +171,10 @@ pub(crate) fn switch_recording_preset(app: &AppHandle, session: u64, binding: &s
                 {
                     if binding == "prompt:rewrite_selected_text" && preset.edit_target.is_none() {
                         preset.edit_target = Some(match &preset.editor {
-                            Some(Ok(editor)) => editor.selection(),
+                            Some(Ok(editor)) => editor.selection(
+                                settings.clipboard_handling
+                                    == crate::settings::ClipboardHandling::CopyToClipboard,
+                            ),
                             Some(Err(reason)) => Err(reason.clone()),
                             None => Err("No editor was focused when recording started.".into()),
                         });
@@ -682,6 +685,7 @@ impl ShortcutAction for TranscribeAction {
                 session,
                 choice,
                 settings.post_process_enabled,
+                settings.clipboard_handling == crate::settings::ClipboardHandling::CopyToClipboard,
             ));
         }
         let tray_started = Instant::now();
@@ -994,12 +998,18 @@ impl ShortcutAction for TranscribeAction {
                                 let cancelled = || rm.was_cancelled_since(cancel_generation);
                                 let mut replacement = None;
                                 let mut failure_notice = NoticeCode::SelectionEditFailed;
+                                let allow_copy = session_settings.clipboard_handling
+                                    == crate::settings::ClipboardHandling::CopyToClipboard;
+                                let captured = captured.and_then(|mut target| {
+                                    if target.prepare(allow_copy) {
+                                        Ok(target)
+                                    } else {
+                                        log::debug!("Rewrite stopped: original selection could not be revalidated");
+                                        Err("The selection changed before the edit could start.".into())
+                                    }
+                                });
                                 let result = match captured {
                                     Err(message) => Err(message),
-                                    Ok(target) if !target.is_current() => {
-                                        Err("The selection changed before the edit could start."
-                                            .into())
-                                    }
                                     Ok(target) => {
                                         let operation = crate::selection_edit::rewrite(
                                             &session_settings,
@@ -1010,9 +1020,14 @@ impl ShortcutAction for TranscribeAction {
                                         {
                                             Some(Ok(text)) if !cancelled() => {
                                                 let applied = target.replace(&text);
-                                                let copy = if session_settings.clipboard_handling == crate::settings::ClipboardHandling::CopyToClipboard {
-                                                    crate::clipboard::write_text_to_clipboard(&ah, &text).map(|_| true)
-                                                } else { Ok(false) };
+                                                let copy = if allow_copy {
+                                                    crate::clipboard::write_text_to_clipboard(
+                                                        &ah, &text,
+                                                    )
+                                                    .map(|_| true)
+                                                } else {
+                                                    Ok(false)
+                                                };
                                                 replacement = Some(text);
                                                 if !applied && copy == Ok(true) {
                                                     failure_notice = NoticeCode::RewriteCopied;

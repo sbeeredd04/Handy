@@ -122,8 +122,8 @@ mod native {
         fn AXIsProcessTrusted() -> u8;
         fn handy_focused_editor() -> *mut c_void;
         fn handy_editor_drop(editor: *mut c_void);
-        fn handy_selection_capture_from(editor: *mut c_void) -> *mut c_void;
-        fn handy_selection_capture() -> *mut c_void;
+        fn handy_rewrite_selection(editor: *mut c_void) -> *mut c_void;
+
         fn handy_selection_drop(target: *mut c_void);
         fn handy_selection_text(target: *mut c_void) -> *mut c_char;
         fn handy_selection_free_text(text: *mut c_char);
@@ -145,7 +145,7 @@ mod native {
             if crate::secure_input::is_enabled_now() {
                 return Err("Secure input is active.".into());
             }
-            Target::from_handle(unsafe { handy_selection_capture_from(self.0.as_ptr()) })
+            Target::from_handle(unsafe { handy_rewrite_selection(self.0.as_ptr()) })
         }
     }
     impl Drop for FocusedEditor {
@@ -172,7 +172,10 @@ mod native {
             if crate::secure_input::is_enabled_now() {
                 return Err("Secure input is active.".into());
             }
-            Self::from_handle(unsafe { handy_selection_capture() })
+            match FocusedEditor::capture() {
+                Some(editor) => editor.selection(),
+                None => Self::from_handle(std::ptr::null_mut()),
+            }
         }
         fn from_handle(raw_handle: *mut c_void) -> Result<Self, String> {
             if raw_handle.is_null() && unsafe { AXIsProcessTrusted() } == 0 {

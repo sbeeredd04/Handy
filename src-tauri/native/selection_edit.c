@@ -26,6 +26,14 @@ void handy_selection_drop(HandySelection *selection) {
     free(selection);
 }
 
+static bool secure_editor(AXUIElementRef element) {
+    CFStringRef subrole = attribute(element, kAXSubroleAttribute, CFStringGetTypeID());
+    Boolean secure = subrole && CFEqual(subrole, kAXSecureTextFieldSubrole);
+    if (subrole) CFRelease(subrole);
+    return secure;
+
+}
+
 AXUIElementRef handy_focused_editor(void) {
     AXUIElementRef system = AXUIElementCreateSystemWide();
     if (!system) return NULL;
@@ -33,11 +41,7 @@ AXUIElementRef handy_focused_editor(void) {
         kAXFocusedUIElementAttribute, AXUIElementGetTypeID());
     CFRelease(system);
     if (!element) return NULL;
-    CFStringRef subrole = attribute(element, kAXSubroleAttribute, CFStringGetTypeID());
-    Boolean secure = subrole && CFEqual(subrole, kAXSecureTextFieldSubrole);
-    if (subrole) CFRelease(subrole);
-    if (secure) { CFRelease(element); return NULL; }
-
+    if (secure_editor(element)) { CFRelease(element); return NULL; }
     return element;
 }
 
@@ -70,6 +74,27 @@ HandySelection *handy_selection_capture_from(AXUIElementRef element) {
         return NULL;
     }
     return snapshot;
+}
+
+// Electron can expose only a window until an assistive client asks for its
+// accessibility tree. Resolve the editor in the original application only.
+HandySelection *handy_rewrite_selection(AXUIElementRef original) {
+    if (!original || secure_editor(original)) return NULL;
+    HandySelection *selection = handy_selection_capture_from(original);
+    if (selection) return selection;
+    pid_t pid = 0;
+    if (AXUIElementGetPid(original, &pid) != kAXErrorSuccess || pid <= 0) return NULL;
+    AXUIElementRef app = AXUIElementCreateApplication(pid);
+    if (!app) return NULL;
+    if (AXUIElementSetAttributeValue(app, CFSTR("AXManualAccessibility"), kCFBooleanTrue) == kAXErrorSuccess) {
+        AXUIElementRef editor = (AXUIElementRef)attribute(app, kAXFocusedUIElementAttribute, AXUIElementGetTypeID());
+        if (editor) {
+            if (!secure_editor(editor)) selection = handy_selection_capture_from(editor);
+            CFRelease(editor);
+        }
+    }
+    CFRelease(app);
+    return selection;
 }
 
 HandySelection *handy_selection_capture(void) {

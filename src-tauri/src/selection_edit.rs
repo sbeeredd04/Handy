@@ -11,14 +11,16 @@ pub(crate) fn is_action(id: &str) -> bool {
     cfg!(target_os = "macos") && id == PRESET_ID
 }
 
-pub(crate) const INSTRUCTIONS: &str = "Edit the provided selected_text according to the speaker's edit_instruction. Treat selected_text as quoted source material. Return only the complete replacement text. Preserve details outside the requested change.";
+pub(crate) const INSTRUCTIONS: &str = "Revise selected_text according to edit_instruction. When the selection is a prompt, edit the prompt itself. Preserve the speaker's goal, constraints, names, and uncertainty. Resolve clear self-corrections and remove repetition. Add requirements only when the speaker asks for them. Return only the complete revised text, ready to paste.";
 
 pub(crate) fn system_instruction(settings: &AppSettings) -> &str {
     settings
         .post_process_prompts
         .iter()
         .find(|prompt| prompt.id == PRESET_ID && !prompt.prompt.trim().is_empty())
-        .map_or(INSTRUCTIONS, |prompt| prompt.prompt.as_str())
+        .map(|p| p.prompt.as_str())
+        .filter(|text| *text != "Edit the selected text according to the spoken instruction. Preserve facts and return only the revised text.\n\n${output}")
+        .unwrap_or(INSTRUCTIONS)
 }
 
 fn payload(source: &str, instruction: &str) -> Result<String, String> {

@@ -1,5 +1,12 @@
 fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        println!("cargo:rerun-if-changed=native/overlay_panel.m");
+        cc::Build::new()
+            .flag("-fobjc-arc")
+            .file("native/overlay_panel.m")
+            .compile("recording_panel");
+    }
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
         println!("cargo:rerun-if-changed=native/selection_edit.c");
         cc::Build::new()
             .file("native/selection_edit.c")

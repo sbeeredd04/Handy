@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Sneltoetsen geblokkeerd door Secure Input",
     "language": "Taal",
     "autoLanguage": "Automatisch",
-    "otherLanguages": "Andere talen"
+    "otherLanguages": "Andere talen",
+    "recordingPreset": "Gebruiken voor deze opname",
+    "plainDictation": "Gewoon dicteren"
   },
   "sidebar": {
     "general": "Algemeen",
@@ -348,6 +350,14 @@
           "transcribe_with_post_process": {
             "name": "Sneltoets voor naverwerking",
             "description": "Optioneel: Een specifieke sneltoets die altijd AI-naverwerking toepast op je transcriptie."
+          },
+          "paste_last_transcript": {
+            "name": "Laatste dictaat plakken",
+            "description": "Plakt het laatst voltooide dictaat, waar mogelijk in de bewerkte versie."
+          },
+          "paste_last_original": {
+            "name": "Laatste origineel plakken",
+            "description": "Plakt de oorspronkelijke tekst van het laatst voltooide dictaat."
           }
         },
         "errors": {
@@ -688,7 +698,24 @@
         "cancel": "Annuleren",
         "selectToEdit": "Selecteer hierboven een prompt om de details te bekijken en te bewerken.",
         "createFirst": "Klik hierboven op 'Nieuwe prompt maken' om je eerste naverwerkingsprompt aan te maken."
-      }
+      },
+      "tester": {
+        "title": "Opgeslagen prompt testen",
+        "label": "Voorbeeldtekst om naar de gekozen aanbieder te sturen",
+        "run": "Prompt testen",
+        "pending": "Bezig met testen…"
+      },
+      "rewrite": {
+        "title": "Tekst herschrijven",
+        "source": "Geselecteerde tekst om naar je aanbieder te sturen",
+        "instruction": "Typ of dicteer je bewerkingsinstructie",
+        "pending": "Bezig met herschrijven…",
+        "run": "Herschrijving bekijken",
+        "result": "Vervangende tekst (selecteer om te kopiëren)"
+      },
+      "presetShortcut": "Sneltoets voor {{name}}",
+      "presetShortcutDescription": "Start met deze voorinstelling of kies deze tijdens de opname. De oorspronkelijke sneltoets stopt de opname.",
+      "assignShortcut": "Sneltoets toewijzen"
     },
     "history": {
       "title": "Geschiedenis",
@@ -930,6 +957,7 @@
     "noOptionsFound": "Geen opties gevonden"
   },
   "errors": {
+    "selectionEditFailedTitle": "Bewerking kon niet worden toegepast",
     "loadDirectory": "Fout bij laden van map: {{error}}",
     "micPermissionDeniedTitle": "Microfoontoegang geweigerd",
     "micPermissionDenied": {

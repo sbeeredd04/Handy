@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Genveje blokeret af Secure Input",
     "language": "Sprog",
     "autoLanguage": "Automatisk",
-    "otherLanguages": "Andre sprog"
+    "otherLanguages": "Andre sprog",
+    "recordingPreset": "Brug til denne optagelse",
+    "plainDictation": "Almindelig diktering"
   },
   "sidebar": {
     "general": "Generelt",
@@ -348,6 +350,14 @@
           "transcribe_with_post_process": {
             "name": "Genvej til efterbehandling",
             "description": "Valgfrit: En dedikeret genvej, der altid anvender AI-efterbehandling på din transskription."
+          },
+          "paste_last_transcript": {
+            "name": "Indsæt seneste diktering",
+            "description": "Indsætter den seneste færdige diktering i bearbejdet form, hvis den findes."
+          },
+          "paste_last_original": {
+            "name": "Indsæt seneste original",
+            "description": "Indsætter den seneste færdige diktering før bearbejdning."
           }
         },
         "errors": {
@@ -688,7 +698,24 @@
         "cancel": "Annuller",
         "selectToEdit": "Vælg en prompt ovenfor for at se og redigere dens detaljer.",
         "createFirst": "Klik på 'Opret ny prompt' ovenfor for at oprette din første efterbehandlingsprompt."
-      }
+      },
+      "tester": {
+        "title": "Test gemt instruktion",
+        "label": "Eksempeltekst, der sendes til den valgte udbyder",
+        "run": "Test instruktion",
+        "pending": "Tester…"
+      },
+      "rewrite": {
+        "title": "Omskriv tekst",
+        "source": "Markeret tekst, der sendes til din udbyder",
+        "instruction": "Skriv eller dikter din redigeringsinstruktion",
+        "pending": "Omskriver…",
+        "run": "Vis omskrivning",
+        "result": "Erstatningstekst (markér for at kopiere)"
+      },
+      "presetShortcut": "Genvej til {{name}}",
+      "presetShortcutDescription": "Start med denne forudindstilling, eller vælg den under optagelsen. Den oprindelige genvej stopper optagelsen.",
+      "assignShortcut": "Tildel genvej"
     },
     "history": {
       "title": "Historik",
@@ -930,6 +957,7 @@
     "noOptionsFound": "Ingen muligheder fundet"
   },
   "errors": {
+    "selectionEditFailedTitle": "Ændringen kunne ikke anvendes",
     "loadDirectory": "Fejl ved indlæsning af mappe: {{error}}",
     "micPermissionDeniedTitle": "Mikrofonadgang nægtet",
     "micPermissionDenied": {

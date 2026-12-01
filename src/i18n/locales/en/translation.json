@@ -1,5 +1,7 @@
 {
   "tray": {
+    "recordingPreset": "Use for This Recording",
+    "plainDictation": "Plain Dictation",
     "settings": "Settings...",
     "checkUpdates": "Check for Updates...",
     "copyLastTranscript": "Copy Last Transcript",
@@ -348,6 +350,14 @@
           "transcribe_with_post_process": {
             "name": "Post-Processing Hotkey",
             "description": "Optional: A dedicated hotkey that always applies AI post-processing to your transcription."
+          },
+          "paste_last_transcript": {
+            "name": "Paste Last Dictation",
+            "description": "Insert the latest completed dictation, using its processed text when available."
+          },
+          "paste_last_original": {
+            "name": "Paste Last Original",
+            "description": "Insert the latest completed dictation before AI processing."
           }
         },
         "errors": {
@@ -628,6 +638,17 @@
       }
     },
     "postProcessing": {
+      "rewrite": {
+        "title": "Rewrite text",
+        "source": "Selected text to send to your provider",
+        "instruction": "Type or dictate your editing instruction here",
+        "pending": "Rewriting…",
+        "run": "Preview rewrite",
+        "result": "Replacement text (select to copy)"
+      },
+      "presetShortcut": "{{name}} shortcut",
+      "presetShortcutDescription": "Start with this preset, or switch to it while recording. Your original shortcut still stops recording.",
+      "assignShortcut": "Assign shortcut",
       "tester": {
         "title": "Test saved prompt",
         "label": "Sample text to send to the selected provider",
@@ -936,6 +957,7 @@
     "noOptionsFound": "No options found"
   },
   "errors": {
+    "selectionEditFailedTitle": "Edit Could Not Be Applied",
     "loadDirectory": "Error loading directory: {{error}}",
     "micPermissionDeniedTitle": "Microphone Access Denied",
     "micPermissionDenied": {

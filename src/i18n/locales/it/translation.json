@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Scorciatoie bloccate da Secure Input",
     "language": "Lingua",
     "autoLanguage": "Automatico",
-    "otherLanguages": "Altre lingue"
+    "otherLanguages": "Altre lingue",
+    "recordingPreset": "Usa per questa registrazione",
+    "plainDictation": "Dettatura semplice"
   },
   "sidebar": {
     "general": "Generale",
@@ -348,6 +350,14 @@
           "transcribe_with_post_process": {
             "name": "Tasto di post-elaborazione",
             "description": "Facoltativo: Un tasto di scelta rapida dedicato che applica sempre la post-elaborazione IA alla trascrizione."
+          },
+          "paste_last_transcript": {
+            "name": "Incolla l’ultima dettatura",
+            "description": "Incolla l’ultima dettatura completata, usando il testo elaborato se disponibile."
+          },
+          "paste_last_original": {
+            "name": "Incolla l’ultimo originale",
+            "description": "Incolla il testo originale dell’ultima dettatura completata."
           }
         },
         "errors": {
@@ -688,7 +698,24 @@
         "cancel": "Annulla",
         "selectToEdit": "Scegli un prompt qui sopra per visualizzare o modificare i dettagli.",
         "createFirst": "Clicca 'Crea un nuovo prompt' qui sopra per creare il tuo primo prompt di post-elaborazione."
-      }
+      },
+      "tester": {
+        "title": "Prova le istruzioni salvate",
+        "label": "Testo di esempio da inviare al fornitore selezionato",
+        "run": "Prova le istruzioni",
+        "pending": "Test in corso…"
+      },
+      "rewrite": {
+        "title": "Riscrivi testo",
+        "source": "Testo selezionato da inviare al fornitore",
+        "instruction": "Scrivi o detta le istruzioni di modifica",
+        "pending": "Riscrittura in corso…",
+        "run": "Anteprima della riscrittura",
+        "result": "Testo sostitutivo (selezionalo per copiarlo)"
+      },
+      "presetShortcut": "Scorciatoia per {{name}}",
+      "presetShortcutDescription": "Avvia con questa preimpostazione o selezionala durante la registrazione. La scorciatoia originale termina la registrazione.",
+      "assignShortcut": "Assegna scorciatoia"
     },
     "history": {
       "title": "Cronologia",
@@ -930,6 +957,7 @@
     "noOptionsFound": "Nessuna opzione trovata"
   },
   "errors": {
+    "selectionEditFailedTitle": "Impossibile applicare la modifica",
     "loadDirectory": "Errore di caricamento cartella: {{error}}",
     "micPermissionDeniedTitle": "Accesso al microfono negato",
     "micPermissionDenied": {

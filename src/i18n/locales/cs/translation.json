@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Zkratky blokuje Secure Input",
     "language": "Jazyk",
     "autoLanguage": "Automaticky",
-    "otherLanguages": "Další jazyky"
+    "otherLanguages": "Další jazyky",
+    "recordingPreset": "Použít pro tento záznam",
+    "plainDictation": "Prosté diktování"
   },
   "sidebar": {
     "general": "Obecné",
@@ -348,6 +350,14 @@
           "transcribe_with_post_process": {
             "name": "Klávesa pro následné zpracování",
             "description": "Volitelné: Vyhrazená klávesová zkratka, která vždy použije AI následné zpracování na váš přepis."
+          },
+          "paste_last_transcript": {
+            "name": "Vložit poslední diktát",
+            "description": "Vloží poslední dokončený diktát ve zpracované podobě, pokud je k dispozici."
+          },
+          "paste_last_original": {
+            "name": "Vložit poslední originál",
+            "description": "Vloží poslední dokončený diktát před zpracováním."
           }
         },
         "errors": {
@@ -688,7 +698,24 @@
         "cancel": "Zrušit",
         "selectToEdit": "Vyberte výše prompt, abyste zobrazili a upravili jeho podrobnosti.",
         "createFirst": "Klikněte nahoře na 'Vytvořit nový prompt' a vytvořte svůj první prompt pro následné zpracování."
-      }
+      },
+      "tester": {
+        "title": "Otestovat uložený pokyn",
+        "label": "Ukázkový text k odeslání vybranému poskytovateli",
+        "run": "Otestovat pokyn",
+        "pending": "Probíhá test…"
+      },
+      "rewrite": {
+        "title": "Přeformulovat text",
+        "source": "Vybraný text k odeslání poskytovateli",
+        "instruction": "Napište nebo nadiktujte pokyn k úpravě",
+        "pending": "Probíhá úprava…",
+        "run": "Zobrazit návrh úpravy",
+        "result": "Náhradní text (vyberte ke zkopírování)"
+      },
+      "presetShortcut": "Zkratka pro {{name}}",
+      "presetShortcutDescription": "Spusťte nahrávání s touto předvolbou nebo ji zvolte během nahrávání. Původní zkratka nahrávání ukončí.",
+      "assignShortcut": "Přiřadit zkratku"
     },
     "history": {
       "title": "Historie",
@@ -930,6 +957,7 @@
     "noOptionsFound": "Nenalezeny žádné možnosti"
   },
   "errors": {
+    "selectionEditFailedTitle": "Úpravu se nepodařilo použít",
     "loadDirectory": "Chyba při načítání adresáře: {{error}}",
     "micPermissionDeniedTitle": "Přístup k mikrofonu byl odepřen",
     "micPermissionDenied": {

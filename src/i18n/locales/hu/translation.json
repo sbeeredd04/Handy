@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ A Biztonságos bevitel letiltotta a billentyűparancsokat",
     "language": "Nyelv",
     "autoLanguage": "Automatikus",
-    "otherLanguages": "További nyelvek"
+    "otherLanguages": "További nyelvek",
+    "recordingPreset": "Használat ehhez a felvételhez",
+    "plainDictation": "Egyszerű diktálás"
   },
   "sidebar": {
     "general": "Általános",
@@ -348,6 +350,14 @@
           "transcribe_with_post_process": {
             "name": "Utófeldolgozás billentyűparancsa",
             "description": "Opcionális: külön billentyűparancs, amely az átiratra mindig AI-alapú utófeldolgozást alkalmaz."
+          },
+          "paste_last_transcript": {
+            "name": "Legutóbbi diktálás beillesztése",
+            "description": "Beilleszti az utolsó befejezett diktálást, lehetőség szerint annak feldolgozott változatát."
+          },
+          "paste_last_original": {
+            "name": "Legutóbbi eredeti beillesztése",
+            "description": "Beilleszti az utolsó befejezett diktálás feldolgozás előtti szövegét."
           }
         },
         "errors": {
@@ -688,7 +698,24 @@
         "cancel": "Mégse",
         "selectToEdit": "Válassz ki fent egy promptot a részleteinek megtekintéséhez és szerkesztéséhez.",
         "createFirst": "Az első utófeldolgozási promptod létrehozásához kattints fent az „Új prompt létrehozása” gombra."
-      }
+      },
+      "tester": {
+        "title": "Mentett utasítás tesztelése",
+        "label": "A kiválasztott szolgáltatónak küldendő mintaszöveg",
+        "run": "Utasítás tesztelése",
+        "pending": "Tesztelés…"
+      },
+      "rewrite": {
+        "title": "Szöveg átírása",
+        "source": "A szolgáltatónak elküldendő kijelölt szöveg",
+        "instruction": "Írja be vagy diktálja a szerkesztési utasítást",
+        "pending": "Átírás…",
+        "run": "Átírás előnézete",
+        "result": "Helyettesítő szöveg (másoláshoz jelölje ki)"
+      },
+      "presetShortcut": "{{name}} gyorsbillentyűje",
+      "presetShortcutDescription": "Indítsa a felvételt ezzel a beállítással, vagy váltson rá felvétel közben. Az eredeti gyorsbillentyű állítja le a felvételt.",
+      "assignShortcut": "Gyorsbillentyű hozzárendelése"
     },
     "history": {
       "title": "Előzmények",
@@ -930,6 +957,7 @@
     "noOptionsFound": "Nem található lehetőség"
   },
   "errors": {
+    "selectionEditFailedTitle": "A módosítás nem alkalmazható",
     "loadDirectory": "Hiba a mappa betöltésekor: {{error}}",
     "micPermissionDeniedTitle": "A mikrofonhozzáférés megtagadva",
     "micPermissionDenied": {

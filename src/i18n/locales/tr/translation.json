@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Kısayollar Secure Input tarafından engelleniyor",
     "language": "Dil",
     "autoLanguage": "Otomatik",
-    "otherLanguages": "Diğer Diller"
+    "otherLanguages": "Diğer Diller",
+    "recordingPreset": "Bu kayıtta kullan",
+    "plainDictation": "Normal dikte"
   },
   "sidebar": {
     "general": "Genel",
@@ -348,6 +350,14 @@
           "transcribe_with_post_process": {
             "name": "Son İşlem Kısayolu",
             "description": "İsteğe bağlı: Transkripsiyonunuza her zaman yapay zekâ ile son işlem uygulayan özel bir kısayol tuşu."
+          },
+          "paste_last_transcript": {
+            "name": "Son dikteyi yapıştır",
+            "description": "Son tamamlanan dikteyi, varsa işlenmiş biçimiyle yapıştırır."
+          },
+          "paste_last_original": {
+            "name": "Son özgün metni yapıştır",
+            "description": "Son tamamlanan diktenin işlenmemiş metnini yapıştırır."
           }
         },
         "errors": {
@@ -688,7 +698,24 @@
         "cancel": "İptal",
         "selectToEdit": "Ayrıntılarını görüntülemek ve düzenlemek için yukarıdan bir prompt seçin.",
         "createFirst": "İlk son işlem promptunuzu oluşturmak için yukarıdaki “Yeni Prompt Oluştur” seçeneğine tıklayın."
-      }
+      },
+      "tester": {
+        "title": "Kayıtlı istemi test et",
+        "label": "Seçilen sağlayıcıya gönderilecek örnek metin",
+        "run": "İstemi test et",
+        "pending": "Test ediliyor…"
+      },
+      "rewrite": {
+        "title": "Metni yeniden yaz",
+        "source": "Sağlayıcınıza gönderilecek seçili metin",
+        "instruction": "Düzenleme talimatınızı yazın veya söyleyin",
+        "pending": "Yeniden yazılıyor…",
+        "run": "Yeniden yazımı önizle",
+        "result": "Yeni metin (kopyalamak için seçin)"
+      },
+      "presetShortcut": "{{name}} kısayolu",
+      "presetShortcutDescription": "Bu ön ayarla başlayın veya kayıt sırasında bu ayara geçin. İlk kısayol kaydı durdurur.",
+      "assignShortcut": "Kısayol ata"
     },
     "history": {
       "title": "Geçmiş",
@@ -930,6 +957,7 @@
     "noOptionsFound": "Seçenek bulunamadı"
   },
   "errors": {
+    "selectionEditFailedTitle": "Düzenleme uygulanamadı",
     "loadDirectory": "Dizin yüklenirken hata oluştu: {{error}}",
     "micPermissionDeniedTitle": "Mikrofon erişimi reddedildi",
     "micPermissionDenied": {

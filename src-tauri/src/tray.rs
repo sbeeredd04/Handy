@@ -57,6 +57,7 @@ impl TrayIconState {
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct MenuInputs {
     busy: bool,
+    recording_presets: Option<(u64, String, Vec<(String, String)>)>,
     /// A background transcription holds the model, so it can't be switched
     /// or unloaded.
     models_locked: bool,
@@ -385,6 +386,25 @@ fn compute_desired(app: &AppHandle, icon_state: TrayIconState) -> TrayDesired {
         icon_path: get_icon_path(theme, icon_state, badge),
         menu: MenuInputs {
             busy: icon_state.is_busy(),
+            recording_presets: if icon_state == TrayIconState::Recording
+                && settings.post_process_enabled
+            {
+                crate::actions::recording_preset().map(|(session, mut choice)| {
+                    if choice == "transcribe_with_post_process" {
+                        if let Some(id) = &settings.post_process_selected_prompt_id {
+                            choice = format!("prompt:{id}");
+                        }
+                    }
+                    let presets = settings
+                        .post_process_prompts
+                        .iter()
+                        .map(|p| (format!("prompt:{}", p.id), p.name.clone()))
+                        .collect();
+                    (session, choice, presets)
+                })
+            } else {
+                None
+            },
             models_locked,
             secure_input,
             notice: notice.map(|notice| notice.code),
@@ -694,7 +714,7 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
 
     let menu = if inputs.busy {
         let cancel_i = MenuItem::with_id(app, "cancel", &strings.cancel, true, None::<&str>)?;
-        Menu::with_items(
+        let menu = Menu::with_items(
             app,
             &[
                 &version_i,
@@ -708,7 +728,30 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
                 &separator()?,
                 &quit_i,
             ],
-        )?
+        )?;
+        if let Some((session, active, presets)) = &inputs.recording_presets {
+            let submenu =
+                Submenu::with_id(app, "recording_preset", &strings.recording_preset, true)?;
+            for (binding, label) in
+                std::iter::once(("transcribe", strings.plain_dictation.as_str())).chain(
+                    presets
+                        .iter()
+                        .map(|(id, name)| (id.as_str(), name.as_str())),
+                )
+            {
+                let id = format!("recording_preset:{session}:{binding}");
+                submenu.append(&CheckMenuItem::with_id(
+                    app,
+                    id,
+                    label,
+                    true,
+                    binding == active,
+                    None::<&str>,
+                )?)?;
+            }
+            menu.insert(&submenu, 3)?;
+        }
+        menu
     } else {
         // Build model submenu — label is the active model name
         let submenu_label = inputs
@@ -789,10 +832,7 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
 }
 
 fn last_transcript_text(entry: &HistoryEntry) -> &str {
-    entry
-        .post_processed_text
-        .as_deref()
-        .unwrap_or(&entry.transcription_text)
+    entry.recovery_text(false)
 }
 
 pub fn set_tray_visibility(app: &AppHandle, visible: bool) {
@@ -980,6 +1020,7 @@ mod tests {
     fn inputs(busy: bool) -> MenuInputs {
         MenuInputs {
             busy,
+            recording_presets: None,
             models_locked: false,
             secure_input: false,
             notice: None,

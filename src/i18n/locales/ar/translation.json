@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ الاختصارات محجوبة بواسطة Secure Input",
     "language": "اللغة",
     "autoLanguage": "تلقائي",
-    "otherLanguages": "لغات أخرى"
+    "otherLanguages": "لغات أخرى",
+    "recordingPreset": "استخدم لهذا التسجيل",
+    "plainDictation": "إملاء عادي"
   },
   "sidebar": {
     "general": "عام",
@@ -348,6 +350,14 @@
           "transcribe_with_post_process": {
             "name": "مفتاح المعالجة اللاحقة",
             "description": "اختياري: مفتاح اختصار مخصص يطبق دائماً المعالجة اللاحقة بالذكاء الاصطناعي على التفريغ الصوتي."
+          },
+          "paste_last_transcript": {
+            "name": "لصق آخر إملاء",
+            "description": "يلصق آخر إملاء مكتمل بصيغته المعالجة إن توفرت."
+          },
+          "paste_last_original": {
+            "name": "لصق آخر نص أصلي",
+            "description": "يلصق آخر إملاء مكتمل قبل معالجة النص."
           }
         },
         "errors": {
@@ -688,7 +698,24 @@
         "cancel": "إلغاء",
         "selectToEdit": ".اختر مطالبة أعلاه لعرض وتعديل تفاصيلها",
         "createFirst": ".انقر على 'إنشاء مطالبة جديدة' أعلاه لإنشاء أول مطالبة معالجة لاحقة لك"
-      }
+      },
+      "tester": {
+        "title": "اختبار التعليمات المحفوظة",
+        "label": "نص تجريبي لإرساله إلى المزوّد المحدد",
+        "run": "اختبار التعليمات",
+        "pending": "جارٍ الاختبار…"
+      },
+      "rewrite": {
+        "title": "إعادة صياغة النص",
+        "source": "النص المحدد لإرساله إلى مزوّد الخدمة",
+        "instruction": "اكتب تعليمات التعديل أو أملِها",
+        "pending": "جارٍ إعادة الصياغة…",
+        "run": "معاينة الصياغة",
+        "result": "النص البديل (حدده لنسخه)"
+      },
+      "presetShortcut": "اختصار {{name}}",
+      "presetShortcutDescription": "ابدأ بهذا الإعداد أو اختره أثناء التسجيل. يُنهي الاختصار الأصلي التسجيل.",
+      "assignShortcut": "تعيين اختصار"
     },
     "history": {
       "title": "السجل",
@@ -930,6 +957,7 @@
     "noOptionsFound": "لم يتم العثور على خيارات"
   },
   "errors": {
+    "selectionEditFailedTitle": "تعذّر تطبيق التعديل",
     "loadDirectory": "خطأ في تحميل المجلد: {{error}}",
     "micPermissionDeniedTitle": "تم رفض الوصول إلى الميكروفون",
     "micPermissionDenied": {

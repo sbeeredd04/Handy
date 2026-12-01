@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Tastenkürzel durch Secure Input blockiert",
     "language": "Sprache",
     "autoLanguage": "Automatisch",
-    "otherLanguages": "Weitere Sprachen"
+    "otherLanguages": "Weitere Sprachen",
+    "recordingPreset": "Für diese Aufnahme verwenden",
+    "plainDictation": "Einfaches Diktat"
   },
   "sidebar": {
     "general": "Allgemein",
@@ -348,6 +350,14 @@
           "transcribe_with_post_process": {
             "name": "Nachbearbeitungs-Tastenkürzel",
             "description": "Optional: Ein dediziertes Tastenkürzel, das immer die KI-Nachbearbeitung auf deine Transkription anwendet."
+          },
+          "paste_last_transcript": {
+            "name": "Letztes Diktat einfügen",
+            "description": "Fügt das letzte abgeschlossene Diktat ein, wenn verfügbar in der überarbeiteten Fassung."
+          },
+          "paste_last_original": {
+            "name": "Letztes Original einfügen",
+            "description": "Fügt das letzte abgeschlossene Diktat vor der Nachbearbeitung ein."
           }
         },
         "errors": {
@@ -688,7 +698,24 @@
         "cancel": "Abbrechen",
         "selectToEdit": "Wähle oben einen Prompt aus, um dessen Details anzuzeigen und zu bearbeiten.",
         "createFirst": "Klicke oben auf 'Neuen Prompt erstellen', um deinen ersten Nachbearbeitungs-Prompt zu erstellen."
-      }
+      },
+      "tester": {
+        "title": "Gespeicherten Prompt testen",
+        "label": "Beispieltext zum Senden an den ausgewählten Anbieter",
+        "run": "Prompt testen",
+        "pending": "Test läuft…"
+      },
+      "rewrite": {
+        "title": "Text überarbeiten",
+        "source": "Ausgewählter Text zur Übermittlung an deinen Anbieter",
+        "instruction": "Änderungswunsch eingeben oder diktieren",
+        "pending": "Wird überarbeitet…",
+        "run": "Überarbeitung anzeigen",
+        "result": "Ersatztext (zum Kopieren auswählen)"
+      },
+      "presetShortcut": "Tastenkürzel für {{name}}",
+      "presetShortcutDescription": "Mit dieser Vorlage starten oder während der Aufnahme zu ihr wechseln. Das ursprüngliche Kürzel beendet die Aufnahme.",
+      "assignShortcut": "Tastenkürzel zuweisen"
     },
     "history": {
       "title": "Verlauf",
@@ -930,6 +957,7 @@
     "noOptionsFound": "Keine Optionen gefunden"
   },
   "errors": {
+    "selectionEditFailedTitle": "Änderung konnte nicht angewendet werden",
     "loadDirectory": "Fehler beim Laden des Verzeichnisses: {{error}}",
     "micPermissionDeniedTitle": "Mikrofonzugriff verweigert",
     "micPermissionDenied": {

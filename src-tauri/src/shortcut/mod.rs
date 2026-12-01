@@ -135,6 +135,9 @@ fn reconcile_cancel_shortcut(app: &AppHandle) {
 
 /// Register a shortcut using the appropriate implementation
 pub fn register_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<(), String> {
+    if binding.current_binding.is_empty() {
+        return Ok(());
+    }
     let settings = get_settings(app);
     match settings.keyboard_implementation {
         KeyboardImplementation::Tauri => tauri_impl::register_shortcut(app, binding),
@@ -145,6 +148,9 @@ pub fn register_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<()
 
 /// Unregister a shortcut using the appropriate implementation
 pub fn unregister_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<(), String> {
+    if binding.current_binding.is_empty() {
+        return Ok(());
+    }
     let settings = get_settings(app);
     match settings.keyboard_implementation {
         KeyboardImplementation::Tauri => tauri_impl::unregister_shortcut(app, binding),
@@ -171,16 +177,37 @@ pub fn change_binding(
     id: String,
     binding: String,
 ) -> Result<BindingResponse, String> {
-    // Reject empty bindings — every shortcut should have a value
-    if binding.trim().is_empty() {
+    if binding.trim().is_empty() && !id.starts_with(settings::PROMPT_BINDING_PREFIX) {
         return Err("Binding cannot be empty".to_string());
     }
 
     let mut settings = settings::get_settings(&app);
 
+    // Capture temporarily suspends the registered shortcuts. Check saved
+    // chords too, so a new preset cannot claim a suspended dictation key.
+    if !binding.is_empty()
+        && settings.bindings.values().any(|other| {
+            other.id != id && settings::same_shortcut(&other.current_binding, &binding)
+        })
+    {
+        return Err(format!("Shortcut '{binding}' is already in use"));
+    }
+
     // Get the binding to modify, or create it from defaults if it doesn't exist
     let binding_to_modify = match settings.bindings.get(&id) {
         Some(binding) => binding.clone(),
+        None if id
+            .strip_prefix(settings::PROMPT_BINDING_PREFIX)
+            .is_some_and(|preset| settings.post_process_prompts.iter().any(|p| p.id == preset)) =>
+        {
+            ShortcutBinding {
+                id: id.clone(),
+                name: String::new(),
+                description: String::new(),
+                current_binding: String::new(),
+                default_binding: String::new(),
+            }
+        }
         None => {
             // Try to get the default binding for this id
             let default_settings = settings::get_default_settings();
@@ -219,6 +246,20 @@ pub fn change_binding(
                 error: None,
             });
         }
+    }
+
+    if id.starts_with(settings::PROMPT_BINDING_PREFIX) && binding.trim().is_empty() {
+        if !binding_to_modify.current_binding.is_empty() {
+            unregister_shortcut(&app, binding_to_modify.clone())?;
+        }
+        settings.bindings.remove(&id);
+        settings::write_settings(&app, settings);
+        crate::secure_input::reconcile_fallback(&app);
+        return Ok(BindingResponse {
+            success: true,
+            binding: None,
+            error: None,
+        });
     }
 
     // Unregister the existing binding
@@ -269,6 +310,9 @@ pub fn change_binding(
 /// Best-effort re-register of the previous binding after a failed change,
 /// so a failure leaves the user's shortcut working exactly as before.
 fn restore_registration(app: &AppHandle, binding: &ShortcutBinding) {
+    if binding.current_binding.is_empty() {
+        return;
+    }
     if let Err(e) = register_shortcut(app, binding.clone()) {
         error!(
             "Failed to restore previous binding '{}' ({}): {}",
@@ -280,6 +324,9 @@ fn restore_registration(app: &AppHandle, binding: &ShortcutBinding) {
 #[tauri::command]
 #[specta::specta]
 pub fn reset_binding(app: AppHandle, id: String) -> Result<BindingResponse, String> {
+    if id.starts_with(settings::PROMPT_BINDING_PREFIX) {
+        return change_binding(app, id, String::new());
+    }
     let binding = settings::get_stored_binding(&settings::get_settings(&app), &id)?;
     change_binding(app, id, binding.default_binding)
 }
@@ -311,7 +358,7 @@ pub fn resume_all_shortcuts(app: &AppHandle) {
         if id == "cancel" {
             continue;
         }
-        if id == "transcribe_with_post_process" && !settings.post_process_enabled {
+        if settings::is_processing_shortcut(id) && !settings.post_process_enabled {
             continue;
         }
         if let Err(e) = register_shortcut(app, binding.clone()) {
@@ -471,6 +518,9 @@ fn unregister_all_shortcuts(app: &AppHandle, implementation: KeyboardImplementat
     let bindings = settings::get_bindings(app);
 
     for (id, binding) in bindings {
+        if binding.current_binding.is_empty() {
+            continue;
+        }
         // Skip cancel shortcut as it's dynamically registered
         if id == "cancel" {
             continue;
@@ -497,17 +547,20 @@ fn register_all_shortcuts_for_implementation(
     implementation: KeyboardImplementation,
 ) -> Vec<String> {
     let mut reset_bindings = Vec::new();
-    let default_bindings = settings::get_default_settings().bindings;
     let mut current_settings = settings::get_settings(app);
+    let default_bindings = current_settings.bindings.clone();
 
     for (id, default_binding) in &default_bindings {
+        if default_binding.current_binding.is_empty() {
+            continue;
+        }
         // Skip cancel shortcut as it's dynamically registered
         if id == "cancel" {
             continue;
         }
 
         // Skip post-processing shortcut when the feature is disabled
-        if id == "transcribe_with_post_process" && !current_settings.post_process_enabled {
+        if settings::is_processing_shortcut(id) && !current_settings.post_process_enabled {
             continue;
         }
 
@@ -527,11 +580,15 @@ fn register_all_shortcuts_for_implementation(
             );
 
             // Reset to default
-            binding.current_binding = default_binding.current_binding.clone();
+            binding.current_binding = default_binding.default_binding.clone();
             current_settings
                 .bindings
                 .insert(id.clone(), binding.clone());
             reset_bindings.push(id.clone());
+            if binding.current_binding.is_empty() {
+                current_settings.bindings.remove(id);
+                continue;
+            }
         }
 
         // Register with the appropriate implementation
@@ -1113,9 +1170,10 @@ pub fn change_post_process_enabled_setting(app: AppHandle, enabled: bool) -> Res
     settings::write_settings(&app, settings.clone());
 
     // Register or unregister the post-processing shortcut
-    if let Some(binding) = settings
+    for binding in settings
         .bindings
-        .get("transcribe_with_post_process")
+        .values()
+        .filter(|b| settings::is_processing_shortcut(&b.id))
         .cloned()
     {
         if enabled {
@@ -1310,6 +1368,15 @@ pub fn delete_post_process_prompt(app: AppHandle, id: String) -> Result<(), Stri
         return Err(format!("Prompt with id '{}' not found", id));
     }
 
+    if let Some(binding) =
+        settings
+            .bindings
+            .remove(&format!("{}{}", settings::PROMPT_BINDING_PREFIX, id))
+    {
+        if settings.post_process_enabled {
+            unregister_shortcut(&app, binding)?;
+        }
+    }
     // If the deleted prompt was selected, select the first one or None
     if settings.post_process_selected_prompt_id.as_ref() == Some(&id) {
         settings.post_process_selected_prompt_id =
@@ -1317,6 +1384,7 @@ pub fn delete_post_process_prompt(app: AppHandle, id: String) -> Result<(), Stri
     }
 
     settings::write_settings(&app, settings);
+    crate::secure_input::reconcile_fallback(&app);
     Ok(())
 }
 

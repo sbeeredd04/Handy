@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Secure Input でショートカットがブロック中",
     "language": "言語",
     "autoLanguage": "自動",
-    "otherLanguages": "その他の言語"
+    "otherLanguages": "その他の言語",
+    "recordingPreset": "この録音に使用",
+    "plainDictation": "通常の音声入力"
   },
   "sidebar": {
     "general": "一般",
@@ -348,6 +350,14 @@
           "transcribe_with_post_process": {
             "name": "後処理のショートカット",
             "description": "文字起こしに常に AI 後処理を適用するキーボードショートカット。 (任意)"
+          },
+          "paste_last_transcript": {
+            "name": "直前の音声入力を貼り付ける",
+            "description": "最後に完了した音声入力を貼り付けます。処理済みのテキストがあればそちらを使います。"
+          },
+          "paste_last_original": {
+            "name": "直前の原文を貼り付ける",
+            "description": "最後に完了した音声入力の処理前のテキストを貼り付けます。"
           }
         },
         "errors": {
@@ -688,7 +698,24 @@
         "cancel": "キャンセル",
         "selectToEdit": "上からプロンプトを選択して、詳細を表示・編集します。",
         "createFirst": "上の「新しいプロンプトを作成」をクリックして、最初の後処理プロンプトを作成してください。"
-      }
+      },
+      "tester": {
+        "title": "保存済みプロンプトのテスト",
+        "label": "選択したプロバイダーに送信するサンプルテキスト",
+        "run": "プロンプトをテスト",
+        "pending": "テスト中…"
+      },
+      "rewrite": {
+        "title": "テキストを書き換える",
+        "source": "プロバイダーに送信する選択テキスト",
+        "instruction": "編集の指示を入力または口述してください",
+        "pending": "書き換え中…",
+        "run": "書き換えをプレビュー",
+        "result": "置換後のテキスト（選択してコピー）"
+      },
+      "presetShortcut": "{{name}} のショートカット",
+      "presetShortcutDescription": "このプリセットで開始するか、録音中に切り替えます。録音は開始時のショートカットで停止できます。",
+      "assignShortcut": "ショートカットを割り当てる"
     },
     "history": {
       "title": "履歴",
@@ -930,6 +957,7 @@
     "noOptionsFound": "オプションが見つかりません"
   },
   "errors": {
+    "selectionEditFailedTitle": "編集を適用できませんでした",
     "loadDirectory": "ディレクトリの読み込みエラー: {{error}}",
     "micPermissionDeniedTitle": "マイクへのアクセスが拒否されました",
     "micPermissionDenied": {

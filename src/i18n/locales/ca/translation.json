@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Dreceres blocades per l'entrada segura",
     "language": "Llengua",
     "autoLanguage": "Automàtica",
-    "otherLanguages": "Altres llengües"
+    "otherLanguages": "Altres llengües",
+    "recordingPreset": "Utilitza per a aquest enregistrament",
+    "plainDictation": "Dictat simple"
   },
   "sidebar": {
     "general": "General",
@@ -348,6 +350,14 @@
           "transcribe_with_post_process": {
             "name": "Drecera de postprocessament",
             "description": "Opcional: una drecera específica que sempre aplica postprocessament amb IA a la transcripció."
+          },
+          "paste_last_transcript": {
+            "name": "Enganxa l’últim dictat",
+            "description": "Enganxa l’últim dictat complet amb el text processat si està disponible."
+          },
+          "paste_last_original": {
+            "name": "Enganxa l’últim original",
+            "description": "Enganxa l’últim dictat complet abans del processament."
           }
         },
         "errors": {
@@ -688,7 +698,24 @@
         "cancel": "Cancel·leu",
         "selectToEdit": "Seleccioneu una indicació more amunt per veure'n i editar-ne els detalls.",
         "createFirst": "Feu clic a «Creeu una indicació nova» més amunt per crear la primera indicació de postprocessament."
-      }
+      },
+      "tester": {
+        "title": "Prova les instruccions desades",
+        "label": "Text de mostra per enviar al proveïdor seleccionat",
+        "run": "Prova les instruccions",
+        "pending": "S’està provant…"
+      },
+      "rewrite": {
+        "title": "Reescriu el text",
+        "source": "Text seleccionat per enviar al proveïdor",
+        "instruction": "Escriviu o dicteu la instrucció d’edició",
+        "pending": "S’està reescrivint…",
+        "run": "Previsualitza la reescriptura",
+        "result": "Text de substitució (seleccioneu-lo per copiar-lo)"
+      },
+      "presetShortcut": "Drecera per a {{name}}",
+      "presetShortcutDescription": "Comenceu amb aquest perfil o trieu-lo durant l’enregistrament. La drecera original atura l’enregistrament.",
+      "assignShortcut": "Assigna una drecera"
     },
     "history": {
       "title": "Historial",
@@ -930,6 +957,7 @@
     "noOptionsFound": "No s'ha trobat cap opció"
   },
   "errors": {
+    "selectionEditFailedTitle": "No s’ha pogut aplicar l’edició",
     "loadDirectory": "Error en carregar el directori: {{error}}",
     "micPermissionDeniedTitle": "Accés al micròfon denegat",
     "micPermissionDenied": {

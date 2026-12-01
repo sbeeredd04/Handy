@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ 快捷鍵被 Secure Input 阻擋",
     "language": "語言",
     "autoLanguage": "自動",
-    "otherLanguages": "其他語言"
+    "otherLanguages": "其他語言",
+    "recordingPreset": "用於這次錄音",
+    "plainDictation": "一般聽寫"
   },
   "sidebar": {
     "general": "一般",
@@ -348,6 +350,14 @@
           "transcribe_with_post_process": {
             "name": "後處理快捷鍵",
             "description": "可選：專用快捷鍵，使用時一律對轉錄結果套用 AI 後處理"
+          },
+          "paste_last_transcript": {
+            "name": "貼上上次聽寫",
+            "description": "貼上最近一次完成的聽寫，如有處理過的文字則優先使用。"
+          },
+          "paste_last_original": {
+            "name": "貼上上次原文",
+            "description": "貼上最近一次完成的聽寫在處理前的文字。"
           }
         },
         "errors": {
@@ -688,7 +698,24 @@
         "cancel": "取消",
         "selectToEdit": "選擇上方的提示詞以檢視和編輯其詳細資訊",
         "createFirst": "點選上方的「建立新提示詞」來建立您的第一個後處理提示詞"
-      }
+      },
+      "tester": {
+        "title": "測試已儲存的提示詞",
+        "label": "要傳送給所選服務供應商的範例文字",
+        "run": "測試提示詞",
+        "pending": "測試中…"
+      },
+      "rewrite": {
+        "title": "改寫文字",
+        "source": "要傳送給服務供應商的選取文字",
+        "instruction": "輸入或口述編輯指示",
+        "pending": "正在改寫…",
+        "run": "預覽改寫結果",
+        "result": "替換文字（選取即可複製）"
+      },
+      "presetShortcut": "{{name}} 快速鍵",
+      "presetShortcutDescription": "使用此前置設定開始錄音，或在錄音期間切換至此設定。原快速鍵仍可停止錄音。",
+      "assignShortcut": "指派快速鍵"
     },
     "history": {
       "title": "歷史紀錄",
@@ -930,6 +957,7 @@
     "noOptionsFound": "未找到選項"
   },
   "errors": {
+    "selectionEditFailedTitle": "無法套用編輯",
     "loadDirectory": "載入目錄時發生錯誤: {{error}}",
     "micPermissionDeniedTitle": "麥克風存取被拒絕",
     "micPermissionDenied": {

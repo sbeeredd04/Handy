@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Raccourcis bloqués par Secure Input",
     "language": "Langue",
     "autoLanguage": "Automatique",
-    "otherLanguages": "Autres langues"
+    "otherLanguages": "Autres langues",
+    "recordingPreset": "Utiliser pour cet enregistrement",
+    "plainDictation": "Dictée simple"
   },
   "sidebar": {
     "general": "Général",
@@ -348,6 +350,14 @@
           "transcribe_with_post_process": {
             "name": "Raccourci de post-traitement",
             "description": "Facultatif : Un raccourci dédié qui applique toujours le post-traitement IA à votre transcription."
+          },
+          "paste_last_transcript": {
+            "name": "Coller la dernière dictée",
+            "description": "Colle la dernière dictée terminée, dans sa version traitée si elle est disponible."
+          },
+          "paste_last_original": {
+            "name": "Coller le dernier texte original",
+            "description": "Colle la dernière dictée terminée avant traitement."
           }
         },
         "errors": {
@@ -688,7 +698,24 @@
         "cancel": "Annuler",
         "selectToEdit": "Sélectionnez un prompt ci-dessus pour voir et modifier ses détails.",
         "createFirst": "Cliquez sur 'Créer un nouveau prompt' ci-dessus pour créer votre premier prompt de post-traitement."
-      }
+      },
+      "tester": {
+        "title": "Tester l’instruction enregistrée",
+        "label": "Exemple de texte à envoyer au fournisseur sélectionné",
+        "run": "Tester l’instruction",
+        "pending": "Test en cours…"
+      },
+      "rewrite": {
+        "title": "Réécrire le texte",
+        "source": "Texte sélectionné à envoyer à votre fournisseur",
+        "instruction": "Saisissez ou dictez votre consigne de révision",
+        "pending": "Réécriture en cours…",
+        "run": "Aperçu de la réécriture",
+        "result": "Texte de remplacement (sélectionnez-le pour le copier)"
+      },
+      "presetShortcut": "Raccourci pour {{name}}",
+      "presetShortcutDescription": "Commencez avec ce préréglage ou sélectionnez-le pendant l’enregistrement. Le raccourci initial arrête l’enregistrement.",
+      "assignShortcut": "Attribuer un raccourci"
     },
     "history": {
       "title": "Historique",
@@ -930,6 +957,7 @@
     "noOptionsFound": "Aucune option trouvée"
   },
   "errors": {
+    "selectionEditFailedTitle": "Modification impossible",
     "loadDirectory": "Erreur lors du chargement du répertoire : {{error}}",
     "micPermissionDeniedTitle": "Accès au microphone refusé",
     "micPermissionDenied": {

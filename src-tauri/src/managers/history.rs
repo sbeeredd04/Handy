@@ -83,6 +83,18 @@ pub struct HistoryEntry {
     pub language_source: Option<LanguageSource>,
 }
 
+impl HistoryEntry {
+    pub fn recovery_text(&self, original: bool) -> &str {
+        if original {
+            return &self.transcription_text;
+        }
+        self.post_processed_text
+            .as_deref()
+            .filter(|text| !text.trim().is_empty())
+            .unwrap_or(&self.transcription_text)
+    }
+}
+
 pub struct HistoryManager {
     app_handle: AppHandle,
     recordings_dir: PathBuf,
@@ -635,8 +647,8 @@ impl HistoryManager {
         let mut stmt = conn.prepare(&format!(
             "SELECT {ENTRY_COLUMNS}
              FROM transcription_history
-             WHERE transcription_text != '' AND source_name IS NULL
-             ORDER BY timestamp DESC
+             WHERE trim(transcription_text, char(9, 10, 13, 32)) != '' AND source_name IS NULL
+             ORDER BY timestamp DESC, id DESC
              LIMIT 1"
         ))?;
 
@@ -876,6 +888,27 @@ mod tests {
 
         assert_eq!(entry.timestamp, 100);
         assert_eq!(entry.transcription_text, "completed");
+    }
+
+    #[test]
+    fn recovery_uses_both_versions_of_the_same_completed_dictation() {
+        let conn = setup_conn();
+        assert!(HistoryManager::get_latest_completed_entry_with_conn(&conn)
+            .unwrap()
+            .is_none());
+        insert_entry(&conn, 100, "older", Some("older rewrite"));
+        insert_entry(&conn, 100, "raw", Some("rewrite"));
+        insert_entry(&conn, 101, "  \n", None);
+        let latest = || {
+            HistoryManager::get_latest_completed_entry_with_conn(&conn)
+                .unwrap()
+                .unwrap()
+        };
+        let entry = latest();
+        assert_eq!(entry.recovery_text(true), "raw");
+        assert_eq!(entry.recovery_text(false), "rewrite");
+        insert_entry(&conn, 102, "raw only", None);
+        assert_eq!(latest().recovery_text(false), "raw only");
     }
 
     #[test]

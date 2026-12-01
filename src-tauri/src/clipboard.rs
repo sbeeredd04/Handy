@@ -900,9 +900,28 @@ fn sends_keys(paste_method: PasteMethod) -> bool {
 /// Pastes `text` into the focused app. Call from a worker thread, never the main
 /// thread: it sleeps between steps (input injection hops via `with_enigo`).
 pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String> {
-    let _paste = PASTE_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
-    let settings = get_settings(&app_handle);
+    paste_with_settings(text, app_handle.clone(), get_settings(&app_handle))
+}
 
+/// An explicit recovery paste inserts text without submitting the focused form.
+pub fn paste_recovered(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String> {
+    let mut settings = get_settings(&app_handle);
+    settings.auto_submit = false;
+    if matches!(
+        settings.paste_method,
+        PasteMethod::None | PasteMethod::ExternalScript
+    ) {
+        settings.paste_method = PasteMethod::CtrlV;
+    }
+    paste_with_settings(text, app_handle, settings)
+}
+
+fn paste_with_settings(
+    text: String,
+    app_handle: AppHandle,
+    settings: AppSettings,
+) -> Result<PasteOutcome, String> {
+    let _paste = PASTE_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
     // Windows drops the keystrokes Handy sends to an elevated window and may
     // not say so, so ask before pasting instead of trusting the result. The
     // paste still runs as usual; only what Handy reports changes.

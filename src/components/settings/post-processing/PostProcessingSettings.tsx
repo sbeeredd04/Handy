@@ -3,7 +3,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { RefreshCcw } from "lucide-react";
 import { commands, type PostProcessApiFormat } from "@/bindings";
 
-import { invoke } from "@tauri-apps/api/core";
+import { SelectionEditor } from "./SelectionEditor";
 import { Alert } from "../../ui/Alert";
 import {
   Dropdown,
@@ -326,6 +326,13 @@ const PostProcessingSettingsPromptsComponent: React.FC = () => {
           </Button>
         </div>
 
+        {!isCreating && selectedPrompt && (
+          <ShortcutInput
+            key={selectedPrompt.id}
+            shortcutId={`prompt:${selectedPrompt.id}`}
+            presetName={selectedPrompt.name}
+          />
+        )}
         {!isCreating && hasPrompts && selectedPrompt && (
           <div className="space-y-3">
             <div className="space-y-2 flex flex-col">
@@ -472,7 +479,8 @@ function PromptTester() {
     setBusy(true);
     setReply("");
     try {
-      setReply(await invoke<string>("test_post_process_prompt", { sample }));
+      const result = await commands.testPostProcessPrompt(sample);
+      setReply(result.status === "ok" ? result.data : result.error);
     } catch (error) {
       setReply(String(error));
     } finally {
@@ -527,6 +535,7 @@ export const PostProcessingSettings: React.FC = () => {
         <PostProcessingSettingsPrompts />
       </SettingsGroup>
       <PromptTester />
+      <SelectionEditor />
     </div>
   );
 };

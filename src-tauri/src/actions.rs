@@ -109,6 +109,62 @@ const POST_PROCESS_TIMEOUT: Duration = Duration::from_secs(60);
 /// doesn't reset the tray or hide the overlay of a newer one.
 static RECORDING_SESSION: AtomicU64 = AtomicU64::new(0);
 
+// Only the current take owns this choice. The tray includes its session number so
+// clicking an old native menu cannot change a later recording.
+struct RecordingPreset {
+    session: u64,
+    binding: String,
+    edit_target: Option<Result<crate::selection_edit::Target, String>>,
+}
+
+impl RecordingPreset {
+    fn new(session: u64, binding: String) -> Self {
+        let edit_target = crate::selection_edit::capture_for_binding(&binding);
+        Self {
+            session,
+            binding,
+            edit_target,
+        }
+    }
+}
+
+static RECORDING_PRESET: std::sync::Mutex<Option<RecordingPreset>> = std::sync::Mutex::new(None);
+
+pub(crate) fn recording_preset() -> Option<(u64, String)> {
+    RECORDING_PRESET
+        .lock()
+        .ok()?
+        .as_ref()
+        .map(|preset| (preset.session, preset.binding.clone()))
+}
+
+pub(crate) fn switch_recording_preset(app: &AppHandle, session: u64, binding: &str) {
+    let settings = get_settings(app);
+    if !settings.post_process_enabled
+        || (binding != "transcribe"
+            && !binding
+                .strip_prefix(crate::settings::PROMPT_BINDING_PREFIX)
+                .is_some_and(|id| settings.post_process_prompts.iter().any(|p| p.id == id)))
+    {
+        return;
+    }
+    if let Ok(mut current) = RECORDING_PRESET.lock() {
+        match current.as_mut() {
+            Some(preset) if preset.session == session && preset.binding != binding => {
+                *preset = RecordingPreset::new(session, binding.to_string());
+            }
+            _ => return,
+        }
+    }
+    crate::tray::rebuild_tray_menu(app);
+}
+
+pub(crate) fn clear_recording_preset() {
+    if let Ok(mut current) = RECORDING_PRESET.lock() {
+        *current = None;
+    }
+}
+
 /// Drop guard that finishes the transcription pipeline, including immediate
 /// model unloading on early exits.
 struct FinishGuard(AppHandle, Arc<TranscriptionManager>);
@@ -132,15 +188,13 @@ pub trait ShortcutAction: Send + Sync {
 }
 
 // Transcribe Action
-struct TranscribeAction {
-    post_process: bool,
-}
+struct TranscribeAction;
 
 /// Field name for structured output JSON schema
 const TRANSCRIPTION_FIELD: &str = "transcription";
 
 /// Strip invisible Unicode characters that some LLMs may insert
-fn strip_invisible_chars(s: &str) -> String {
+pub(crate) fn strip_invisible_chars(s: &str) -> String {
     s.replace(['\u{200B}', '\u{200C}', '\u{200D}', '\u{FEFF}'], "")
 }
 
@@ -148,7 +202,7 @@ fn strip_invisible_chars(s: &str) -> String {
 /// reasoning, and some local servers put the reasoning text into `content`
 /// instead of a separate field — without this the user would get the model's
 /// chain of thought pasted along with the cleaned transcription.
-fn strip_think_block(s: &str) -> &str {
+pub(crate) fn strip_think_block(s: &str) -> &str {
     if let Some(rest) = s.trim_start().strip_prefix("<think>") {
         if let Some(end) = rest.find("</think>") {
             return rest[end + "</think>".len()..].trim_start();
@@ -458,13 +512,16 @@ pub(crate) struct ProcessedTranscription {
 #[tauri::command]
 #[specta::specta]
 pub async fn test_post_process_prompt(app: AppHandle, sample: String) -> Result<String, String> {
+    test_prompt_sample(&get_settings(&app), &sample).await
+}
+
+async fn test_prompt_sample(settings: &AppSettings, sample: &str) -> Result<String, String> {
     if sample.trim().is_empty() {
         return Err("Enter a sample transcript.".into());
     }
-    let settings = get_settings(&app);
     let outcome = tokio::time::timeout(
         POST_PROCESS_TIMEOUT,
-        post_process_transcription(&settings, &sample),
+        post_process_transcription(settings, sample),
     )
     .await
     .map_err(|_| "The provider timed out.".to_string())?;
@@ -480,7 +537,14 @@ pub(crate) async fn process_transcription_output(
     transcription: &str,
     post_process: bool,
 ) -> ProcessedTranscription {
-    let settings = get_settings(app);
+    process_with_settings(&get_settings(app), transcription, post_process).await
+}
+
+pub(crate) async fn process_with_settings(
+    settings: &AppSettings,
+    transcription: &str,
+    post_process: bool,
+) -> ProcessedTranscription {
     let mut final_text = transcription.to_string();
     let mut post_processed_text: Option<String> = None;
     let mut post_process_prompt: Option<String> = None;
@@ -490,7 +554,7 @@ pub(crate) async fn process_transcription_output(
         // A reply that's blank once cleaned is no better than none.
         let outcome = match tokio::time::timeout(
             POST_PROCESS_TIMEOUT,
-            post_process_transcription(&settings, &final_text),
+            post_process_transcription(settings, &final_text),
         )
         .await
         {
@@ -576,14 +640,26 @@ impl ShortcutAction for TranscribeAction {
         }
 
         let binding_id = binding_id.to_string();
-        RECORDING_SESSION.fetch_add(1, Ordering::SeqCst);
+        let session = RECORDING_SESSION.fetch_add(1, Ordering::SeqCst) + 1;
+        let settings = get_settings(app);
+        if let Ok(mut preset) = RECORDING_PRESET.lock() {
+            let choice = if binding_id == "transcribe_with_post_process" {
+                settings
+                    .post_process_selected_prompt_id
+                    .as_ref()
+                    .map(|id| format!("prompt:{id}"))
+                    .unwrap_or_else(|| binding_id.clone())
+            } else {
+                binding_id.clone()
+            };
+            *preset = Some(RecordingPreset::new(session, choice));
+        }
         let tray_started = Instant::now();
         set_tray_state(app, TrayIconState::Recording);
         let tray_elapsed = tray_started.elapsed();
 
         // Get the microphone mode to determine audio feedback timing
         let plan_started = Instant::now();
-        let settings = get_settings(app);
         let is_always_on = settings.always_on_microphone;
 
         let selected_model_info = app
@@ -700,6 +776,7 @@ impl ShortcutAction for TranscribeAction {
         } else {
             // Starting failed (for example due to blocked microphone permissions).
             // Revert UI state so we don't stay stuck in the recording overlay.
+            clear_recording_preset();
             tm.cancel_stream();
             set_tray_state(app, TrayIconState::Idle);
             if let Some(err) = recording_error {
@@ -734,6 +811,31 @@ impl ShortcutAction for TranscribeAction {
         let tm = Arc::clone(&app.state::<Arc<TranscriptionManager>>());
         let hm = Arc::clone(&app.state::<Arc<HistoryManager>>());
 
+        let binding_id = binding_id.to_string(); // Clone binding_id for the async task
+        let mut session_settings = get_settings(app);
+        let (choice, edit_target) = RECORDING_PRESET
+            .lock()
+            .ok()
+            .and_then(|mut current| current.take())
+            .map(|preset| (preset.binding, preset.edit_target))
+            .unwrap_or_else(|| (binding_id.clone(), None));
+        if let Some(preset_id) = choice.strip_prefix(crate::settings::PROMPT_BINDING_PREFIX) {
+            session_settings.post_process_selected_prompt_id = Some(preset_id.to_string());
+        }
+        let post_process = crate::settings::is_processing_shortcut(&choice);
+        // A missing snapshot must never turn a voice edit into ordinary dictation.
+        let edit_target = if post_process
+            && session_settings.post_process_selected_prompt_id.as_deref()
+                == Some(crate::selection_edit::PRESET_ID)
+        {
+            Some(
+                edit_target
+                    .unwrap_or_else(|| Err("No selection was captured for this recording.".into())),
+            )
+        } else {
+            None
+        };
+
         set_tray_state(app, TrayIconState::Transcribing);
         // Stop should give immediate visual feedback. Live streaming can keep
         // the larger panel, but it still switches from listening to a working
@@ -755,8 +857,6 @@ impl ShortcutAction for TranscribeAction {
         // Play audio feedback for recording stop
         play_feedback_sound(app, SoundType::Stop);
 
-        let binding_id = binding_id.to_string(); // Clone binding_id for the async task
-        let post_process = self.post_process;
         let cancel_generation = rm.cancel_generation();
 
         tauri::async_runtime::spawn(async move {
@@ -858,8 +958,97 @@ impl ShortcutAction for TranscribeAction {
                                     show_processing_overlay(&ah);
                                 }
                             }
+                            if let Some(captured) = edit_target {
+                                // This path must never fall through to ordinary paste: a
+                                // raw instruction would overwrite the user's selection.
+                                let cancelled = || rm.was_cancelled_since(cancel_generation);
+                                let mut replacement = None;
+                                let result = match captured {
+                                    Err(message) => Err(message),
+                                    Ok(target) if !target.is_current() => {
+                                        Err("The selection changed before the edit could start."
+                                            .into())
+                                    }
+                                    Ok(target) => {
+                                        let operation = crate::selection_edit::rewrite(
+                                            &session_settings,
+                                            &target.text,
+                                            &transcription,
+                                        );
+                                        match complete_unless_cancelled(operation, cancelled).await
+                                        {
+                                            Some(Ok(text)) if !cancelled() => {
+                                                let applied = target.replace(&text);
+                                                replacement = Some(text);
+                                                if applied {
+                                                    Ok(())
+                                                } else {
+                                                    Err("The selection changed or this app does not allow accessible editing.".into())
+                                                }
+                                            }
+                                            Some(Err(message)) => Err(message),
+                                            _ => {
+                                                utils::hide_recording_overlay(&ah);
+                                                set_tray_state(&ah, TrayIconState::Idle);
+                                                return;
+                                            }
+                                        }
+                                    }
+                                };
+                                let has_replacement = replacement.is_some();
+                                let saved = wav_saved
+                                    && hm
+                                        .save_entry(
+                                            file_name,
+                                            transcription,
+                                            true,
+                                            replacement,
+                                            Some(
+                                                crate::selection_edit::system_instruction(
+                                                    &session_settings,
+                                                )
+                                                .into(),
+                                            ),
+                                            language,
+                                        )
+                                        .map_err(|err| {
+                                            error!("Failed to save selection edit: {err}")
+                                        })
+                                        .is_ok();
+                                let outcome = match result {
+                                    Ok(()) => {
+                                        notices::clear(&ah, NoticeSource::Dictation);
+                                        utils::hide_recording_overlay(&ah);
+                                        TranscriptionOutcome::Typed
+                                    }
+                                    Err(mut message) => {
+                                        if saved && has_replacement {
+                                            message.push_str(
+                                                " The replacement is available in History.",
+                                            );
+                                        }
+                                        notices::raise(
+                                            &ah,
+                                            Notice::new(
+                                                NoticeCode::SelectionEditFailed,
+                                                NoticeSource::Dictation,
+                                            )
+                                            .with_detail(message),
+                                        );
+                                        TranscriptionOutcome::Failed
+                                    }
+                                };
+                                set_tray_state(&ah, TrayIconState::Idle);
+                                emit_transcription_complete(&ah, outcome, sample_count, stop_time);
+                                return;
+                            }
+
                             let Some(processed) = complete_unless_cancelled(
-                                process_transcription_output(&ah, &transcription, post_process),
+                                process_with_settings(
+                                    &session_settings,
+                                    &transcription,
+                                    post_process,
+                                ),
                                 || rm.was_cancelled_since(cancel_generation),
                             )
                             .await
@@ -1083,6 +1272,45 @@ impl ShortcutAction for CancelAction {
     }
 }
 
+struct PasteLastAction {
+    original: bool,
+}
+
+impl ShortcutAction for PasteLastAction {
+    fn start(&self, _: &AppHandle, _: &str, _: &str) {}
+
+    fn stop(&self, app: &AppHandle, _: &str, _: &str) {
+        let app = app.clone();
+        let original = self.original;
+        tauri::async_runtime::spawn_blocking(move || {
+            let result = app
+                .state::<Arc<HistoryManager>>()
+                .get_latest_completed_entry()
+                .map_err(|err| err.to_string())
+                .and_then(|entry| {
+                    entry.ok_or_else(|| "No completed dictation is available.".to_owned())
+                })
+                .and_then(|entry| {
+                    utils::paste_recovered(entry.recovery_text(original).to_owned(), app.clone())
+                });
+            let notice = match result {
+                Ok(utils::PasteOutcome::Pasted) => {
+                    for code in [NoticeCode::PasteFailed, NoticeCode::PasteBlockedElevated] {
+                        notices::clear_matching(&app, NoticeSource::Dictation, Some(code));
+                    }
+                    return;
+                }
+                Ok(utils::PasteOutcome::Blocked) => {
+                    Notice::new(NoticeCode::PasteBlockedElevated, NoticeSource::Dictation)
+                }
+                Err(error) => Notice::new(NoticeCode::PasteFailed, NoticeSource::Dictation)
+                    .with_detail(Some(error)),
+            };
+            notices::raise(&app, notice);
+        });
+    }
+}
+
 // Test Action
 struct TestAction;
 
@@ -1109,15 +1337,22 @@ impl ShortcutAction for TestAction {
 // Static Action Map
 pub static ACTION_MAP: Lazy<HashMap<String, Arc<dyn ShortcutAction>>> = Lazy::new(|| {
     let mut map = HashMap::new();
+    for (id, original) in [
+        ("paste_last_transcript", false),
+        ("paste_last_original", true),
+    ] {
+        map.insert(
+            id.to_string(),
+            Arc::new(PasteLastAction { original }) as Arc<dyn ShortcutAction>,
+        );
+    }
     map.insert(
         "transcribe".to_string(),
-        Arc::new(TranscribeAction {
-            post_process: false,
-        }) as Arc<dyn ShortcutAction>,
+        Arc::new(TranscribeAction) as Arc<dyn ShortcutAction>,
     );
     map.insert(
         "transcribe_with_post_process".to_string(),
-        Arc::new(TranscribeAction { post_process: true }) as Arc<dyn ShortcutAction>,
+        Arc::new(TranscribeAction) as Arc<dyn ShortcutAction>,
     );
     map.insert(
         "cancel".to_string(),
@@ -1185,6 +1420,41 @@ mod tests {
 
     fn run_post_process(settings: &AppSettings, transcription: &str) -> PostProcessOutcome {
         tauri::async_runtime::block_on(post_process_transcription(settings, transcription))
+    }
+
+    #[test]
+    #[ignore = "requires Ollama on localhost and HANDY_TEST_OLLAMA_MODEL"]
+    fn ollama_prompt_tester_and_selection_edit() {
+        let model = std::env::var("HANDY_TEST_OLLAMA_MODEL").expect("set an installed text model");
+        let mut settings = get_default_settings();
+        settings.post_process_provider_id = "custom".into();
+        settings.post_process_models.insert("custom".into(), model);
+        settings.post_process_prompts[0].prompt =
+            "Return only the final corrected weekday from this transcript: ${output}".into();
+        settings.post_process_selected_prompt_id =
+            Some(settings.post_process_prompts[0].id.clone());
+        tauri::async_runtime::block_on(async {
+            let result = super::test_prompt_sample(&settings, "Tuesday, actually Thursday")
+                .await
+                .unwrap();
+            assert!(
+                result.to_lowercase().contains("thursday")
+                    && !result.to_lowercase().contains("tuesday"),
+                "{result}"
+            );
+            let edit = crate::selection_edit::rewrite(
+                &settings,
+                "Meet on Tuesday.",
+                "Change the weekday to Friday.",
+            )
+            .await
+            .unwrap();
+            assert!(
+                edit.to_lowercase().contains("friday") && !edit.to_lowercase().contains("tuesday"),
+                "{edit}"
+            );
+            println!("Prompt output: {result}\nSelection rewrite: {edit}");
+        });
     }
 
     #[test]

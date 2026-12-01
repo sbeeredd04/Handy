@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Pintasan diblokir oleh Secure Input",
     "language": "Bahasa",
     "autoLanguage": "Otomatis",
-    "otherLanguages": "Bahasa Lain"
+    "otherLanguages": "Bahasa Lain",
+    "recordingPreset": "Gunakan untuk rekaman ini",
+    "plainDictation": "Dikte biasa"
   },
   "sidebar": {
     "general": "Umum",
@@ -348,6 +350,14 @@
           "transcribe_with_post_process": {
             "name": "Pintasan Pascaproses",
             "description": "Opsional: pintasan khusus yang selalu menerapkan pascaproses AI pada transkripsi Anda."
+          },
+          "paste_last_transcript": {
+            "name": "Tempel dikte terakhir",
+            "description": "Menempelkan dikte terakhir yang selesai, menggunakan teks hasil pemrosesan jika tersedia."
+          },
+          "paste_last_original": {
+            "name": "Tempel teks asli terakhir",
+            "description": "Menempelkan teks asli dari dikte terakhir yang selesai sebelum diproses."
           }
         },
         "errors": {
@@ -688,7 +698,24 @@
         "cancel": "Batal",
         "selectToEdit": "Pilih prompt di atas untuk melihat dan mengedit detailnya.",
         "createFirst": "Klik 'Buat Prompt Baru' di atas untuk membuat prompt pascaproses pertama Anda."
-      }
+      },
+      "tester": {
+        "title": "Uji instruksi tersimpan",
+        "label": "Teks contoh untuk dikirim ke penyedia yang dipilih",
+        "run": "Uji instruksi",
+        "pending": "Sedang menguji…"
+      },
+      "rewrite": {
+        "title": "Tulis ulang teks",
+        "source": "Teks terpilih untuk dikirim ke penyedia",
+        "instruction": "Ketik atau diktekan instruksi penyuntingan",
+        "pending": "Menulis ulang…",
+        "run": "Pratinjau hasil suntingan",
+        "result": "Teks pengganti (pilih untuk menyalin)"
+      },
+      "presetShortcut": "Pintasan {{name}}",
+      "presetShortcutDescription": "Mulai dengan prasetel ini atau pilih saat merekam. Pintasan semula tetap menghentikan rekaman.",
+      "assignShortcut": "Tetapkan pintasan"
     },
     "history": {
       "title": "Riwayat",
@@ -930,6 +957,7 @@
     "noOptionsFound": "Tidak ada opsi yang ditemukan"
   },
   "errors": {
+    "selectionEditFailedTitle": "Suntingan tidak dapat diterapkan",
     "loadDirectory": "Kesalahan saat memuat direktori: {{error}}",
     "micPermissionDeniedTitle": "Akses Mikrofon Ditolak",
     "micPermissionDenied": {

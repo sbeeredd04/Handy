@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Secure Input으로 단축키가 차단됨",
     "language": "언어",
     "autoLanguage": "자동",
-    "otherLanguages": "기타 언어"
+    "otherLanguages": "기타 언어",
+    "recordingPreset": "이번 녹음에 사용",
+    "plainDictation": "일반 받아쓰기"
   },
   "sidebar": {
     "general": "일반",
@@ -348,6 +350,14 @@
           "transcribe_with_post_process": {
             "name": "후처리 단축키",
             "description": "선택 사항: 항상 AI 후처리를 적용하는 전용 단축키입니다."
+          },
+          "paste_last_transcript": {
+            "name": "마지막 받아쓰기 붙여넣기",
+            "description": "마지막으로 완료한 받아쓰기를 붙여넣습니다. 처리된 텍스트가 있으면 이를 사용합니다."
+          },
+          "paste_last_original": {
+            "name": "마지막 원문 붙여넣기",
+            "description": "마지막으로 완료한 받아쓰기의 처리 전 텍스트를 붙여넣습니다."
           }
         },
         "errors": {
@@ -688,7 +698,24 @@
         "cancel": "취소",
         "selectToEdit": "세부 정보를 보고 편집하려면 위에서 프롬프트를 선택하세요.",
         "createFirst": "첫 번째 후처리 프롬프트를 만들려면 위의 '새 프롬프트 만들기'를 클릭하세요."
-      }
+      },
+      "tester": {
+        "title": "저장한 프롬프트 테스트",
+        "label": "선택한 제공업체에 보낼 예시 텍스트",
+        "run": "프롬프트 테스트",
+        "pending": "테스트 중…"
+      },
+      "rewrite": {
+        "title": "텍스트 다시 쓰기",
+        "source": "제공업체에 보낼 선택한 텍스트",
+        "instruction": "편집 지시를 입력하거나 말하세요",
+        "pending": "다시 쓰는 중…",
+        "run": "다시 쓴 내용 미리보기",
+        "result": "대체 텍스트(선택하여 복사)"
+      },
+      "presetShortcut": "{{name}} 단축키",
+      "presetShortcutDescription": "이 프리셋으로 시작하거나 녹음 중에 전환하세요. 녹음은 원래 단축키로 중지합니다.",
+      "assignShortcut": "단축키 지정"
     },
     "history": {
       "title": "히스토리",
@@ -930,6 +957,7 @@
     "noOptionsFound": "옵션을 찾을 수 없습니다"
   },
   "errors": {
+    "selectionEditFailedTitle": "편집을 적용할 수 없음",
     "loadDirectory": "디렉토리 로딩 오류: {{error}}",
     "micPermissionDeniedTitle": "마이크 접근이 거부되었습니다",
     "micPermissionDenied": {

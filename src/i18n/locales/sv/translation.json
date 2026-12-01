@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Kortkommandon blockeras av Secure Input",
     "language": "Språk",
     "autoLanguage": "Automatiskt",
-    "otherLanguages": "Andra språk"
+    "otherLanguages": "Andra språk",
+    "recordingPreset": "Använd för den här inspelningen",
+    "plainDictation": "Vanlig diktering"
   },
   "sidebar": {
     "general": "Allmänt",
@@ -348,6 +350,14 @@
           "transcribe_with_post_process": {
             "name": "Snabbkommando för efterbearbetning",
             "description": "Valfritt: En dedikerad snabbknapp som alltid tillämpar AI-efterbearbetning på din transkription."
+          },
+          "paste_last_transcript": {
+            "name": "Klistra in senaste dikteringen",
+            "description": "Klistrar in den senaste slutförda dikteringen, i bearbetad form om den finns."
+          },
+          "paste_last_original": {
+            "name": "Klistra in senaste originalet",
+            "description": "Klistrar in den senaste slutförda dikteringen före bearbetning."
           }
         },
         "errors": {
@@ -688,7 +698,24 @@
         "cancel": "Avbryt",
         "selectToEdit": "Välj en prompt ovan för att visa och redigera dess detaljer.",
         "createFirst": "Klicka på 'Skapa ny prompt' ovan för att skapa din första prompt för efterbearbetning."
-      }
+      },
+      "tester": {
+        "title": "Testa sparad instruktion",
+        "label": "Exempeltext att skicka till den valda leverantören",
+        "run": "Testa instruktionen",
+        "pending": "Testar…"
+      },
+      "rewrite": {
+        "title": "Skriv om text",
+        "source": "Markerad text att skicka till din leverantör",
+        "instruction": "Skriv eller diktera din redigeringsinstruktion",
+        "pending": "Skriver om…",
+        "run": "Förhandsvisa omskrivningen",
+        "result": "Ersättningstext (markera för att kopiera)"
+      },
+      "presetShortcut": "Kortkommando för {{name}}",
+      "presetShortcutDescription": "Starta med den här förinställningen eller välj den under inspelningen. Det ursprungliga kortkommandot stoppar inspelningen.",
+      "assignShortcut": "Tilldela kortkommando"
     },
     "history": {
       "title": "Historik",
@@ -930,6 +957,7 @@
     "noOptionsFound": "Inga alternativ hittades"
   },
   "errors": {
+    "selectionEditFailedTitle": "Ändringen kunde inte tillämpas",
     "loadDirectory": "Fel vid laddning av mapp: {{error}}",
     "micPermissionDeniedTitle": "Mikrofonåtkomst nekad",
     "micPermissionDenied": {

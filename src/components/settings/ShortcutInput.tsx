@@ -13,6 +13,7 @@ interface ShortcutInputProps {
   grouped?: boolean;
   shortcutId: string;
   disabled?: boolean;
+  presetName?: string;
 }
 
 /**
@@ -24,6 +25,7 @@ export const ShortcutInput: React.FC<ShortcutInputProps> = ({
   grouped = false,
   shortcutId,
   disabled = false,
+  presetName,
 }) => {
   const { t } = useTranslation();
   const { getSetting, resetBinding, isUpdating, isLoading } = useSettings();
@@ -70,7 +72,15 @@ export const ShortcutInput: React.FC<ShortcutInputProps> = ({
     );
   }
 
-  const binding = bindings[shortcutId];
+  const binding =
+    bindings[shortcutId] ??
+    (presetName
+      ? {
+          current_binding: "",
+          name: presetName,
+          description: "",
+        }
+      : undefined);
   if (!binding) {
     return (
       <SettingContainer
@@ -87,14 +97,15 @@ export const ShortcutInput: React.FC<ShortcutInputProps> = ({
   }
 
   // Get translated name and description for the binding
-  const translatedName = t(
-    `settings.general.shortcut.bindings.${shortcutId}.name`,
-    binding.name,
-  );
-  const translatedDescription = t(
-    `settings.general.shortcut.bindings.${shortcutId}.description`,
-    binding.description,
-  );
+  const translatedName = presetName
+    ? t("settings.postProcessing.presetShortcut", { name: presetName })
+    : t(`settings.general.shortcut.bindings.${shortcutId}.name`, binding.name);
+  const translatedDescription = presetName
+    ? t("settings.postProcessing.presetShortcutDescription")
+    : t(
+        `settings.general.shortcut.bindings.${shortcutId}.description`,
+        binding.description,
+      );
 
   return (
     <SettingContainer
@@ -120,7 +131,9 @@ export const ShortcutInput: React.FC<ShortcutInputProps> = ({
             className="px-2 py-1 text-sm font-semibold bg-wash border border-line-strong hover:bg-logo-primary/10 rounded-md cursor-pointer hover:border-logo-primary"
             onClick={start}
           >
-            {formatKeyCombination(binding.current_binding, osType)}
+            {binding.current_binding
+              ? formatKeyCombination(binding.current_binding, osType)
+              : t("settings.postProcessing.assignShortcut")}
           </div>
         )}
         <ResetButton

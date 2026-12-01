@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Skróty zablokowane przez Secure Input",
     "language": "Język",
     "autoLanguage": "Automatycznie",
-    "otherLanguages": "Inne języki"
+    "otherLanguages": "Inne języki",
+    "recordingPreset": "Użyj dla tego nagrania",
+    "plainDictation": "Zwykłe dyktowanie"
   },
   "sidebar": {
     "general": "Ogólne",
@@ -348,6 +350,14 @@
           "transcribe_with_post_process": {
             "name": "Skrót postprocessingu",
             "description": "Opcjonalnie: Dedykowany skrót klawiszowy, który zawsze stosuje postprocessing AI do transkrypcji."
+          },
+          "paste_last_transcript": {
+            "name": "Wklej ostatnie dyktowanie",
+            "description": "Wkleja ostatni ukończony tekst, w wersji przetworzonej, jeśli jest dostępna."
+          },
+          "paste_last_original": {
+            "name": "Wklej ostatni oryginał",
+            "description": "Wkleja ostatni ukończony tekst sprzed przetwarzania."
           }
         },
         "errors": {
@@ -688,7 +698,24 @@
         "cancel": "Anuluj",
         "selectToEdit": "Wybierz prompt powyżej, aby zobaczyć i edytować jego szczegóły.",
         "createFirst": "Kliknij 'Utwórz nowy prompt' powyżej, aby utworzyć pierwszy prompt postprocessingu."
-      }
+      },
+      "tester": {
+        "title": "Test zapisanego polecenia",
+        "label": "Przykładowy tekst do wysłania do wybranego dostawcy",
+        "run": "Testuj polecenie",
+        "pending": "Testowanie…"
+      },
+      "rewrite": {
+        "title": "Przeredaguj tekst",
+        "source": "Zaznaczony tekst do wysłania dostawcy",
+        "instruction": "Wpisz lub podyktuj polecenie edycji",
+        "pending": "Przeredagowywanie…",
+        "run": "Podgląd zmian",
+        "result": "Tekst zastępczy (zaznacz, aby skopiować)"
+      },
+      "presetShortcut": "Skrót dla {{name}}",
+      "presetShortcutDescription": "Rozpocznij z tym ustawieniem lub wybierz je podczas nagrania. Pierwotny skrót kończy nagrywanie.",
+      "assignShortcut": "Przypisz skrót"
     },
     "history": {
       "title": "Historia",
@@ -930,6 +957,7 @@
     "noOptionsFound": "Nie znaleziono opcji"
   },
   "errors": {
+    "selectionEditFailedTitle": "Nie można zastosować zmian",
     "loadDirectory": "Błąd wczytywania katalogu: {{error}}",
     "micPermissionDeniedTitle": "Odmowa dostępu do mikrofonu",
     "micPermissionDenied": {

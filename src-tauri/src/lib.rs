@@ -24,6 +24,7 @@ pub mod portable;
 #[cfg(target_os = "linux")]
 mod primary_selection;
 mod secure_input;
+mod selection_edit;
 mod settings;
 mod shortcut;
 mod signal_handle;
@@ -313,6 +314,13 @@ fn initialize_core_logic(app_handle: &AppHandle) {
             }
             "copy_last_transcript" => {
                 tray::copy_last_transcript(app);
+            }
+            id if id.starts_with("recording_preset:") => {
+                if let Some((session, binding)) = id["recording_preset:".len()..].split_once(':') {
+                    if let Ok(session) = session.parse() {
+                        actions::switch_recording_preset(app, session, binding);
+                    }
+                }
             }
             "unload_model" => {
                 let transcription_manager = app.state::<Arc<TranscriptionManager>>();
@@ -725,6 +733,7 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_post_process_api_key_setting,
             shortcut::change_post_process_model_setting,
             shortcut::set_post_process_provider,
+            selection_edit::preview_selection_edit,
             actions::test_post_process_prompt,
             shortcut::fetch_post_process_models,
             shortcut::add_post_process_prompt,

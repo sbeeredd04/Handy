@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Phím tắt bị Secure Input chặn",
     "language": "Ngôn ngữ",
     "autoLanguage": "Tự động",
-    "otherLanguages": "Ngôn ngữ khác"
+    "otherLanguages": "Ngôn ngữ khác",
+    "recordingPreset": "Dùng cho bản ghi này",
+    "plainDictation": "Nhập liệu bằng giọng nói thông thường"
   },
   "sidebar": {
     "general": "Chung",
@@ -348,6 +350,14 @@
           "transcribe_with_post_process": {
             "name": "Phím tắt xử lý sau",
             "description": "Tùy chọn: Phím tắt chuyên dụng luôn áp dụng xử lý sau bằng AI cho bản chuyển đổi của bạn."
+          },
+          "paste_last_transcript": {
+            "name": "Dán bản đọc gần nhất",
+            "description": "Dán bản đọc hoàn tất gần nhất, ưu tiên văn bản đã xử lý nếu có."
+          },
+          "paste_last_original": {
+            "name": "Dán bản gốc gần nhất",
+            "description": "Dán văn bản trước xử lý của bản đọc hoàn tất gần nhất."
           }
         },
         "errors": {
@@ -688,7 +698,24 @@
         "cancel": "Hủy",
         "selectToEdit": "Chọn một prompt ở trên để xem và chỉnh sửa chi tiết.",
         "createFirst": "Nhấn 'Tạo Prompt mới' ở trên để tạo prompt xử lý sau đầu tiên của bạn."
-      }
+      },
+      "tester": {
+        "title": "Thử lời nhắc đã lưu",
+        "label": "Văn bản mẫu để gửi đến nhà cung cấp đã chọn",
+        "run": "Thử lời nhắc",
+        "pending": "Đang thử…"
+      },
+      "rewrite": {
+        "title": "Viết lại văn bản",
+        "source": "Văn bản đã chọn để gửi cho nhà cung cấp",
+        "instruction": "Nhập hoặc đọc yêu cầu chỉnh sửa",
+        "pending": "Đang viết lại…",
+        "run": "Xem trước bản viết lại",
+        "result": "Văn bản thay thế (chọn để sao chép)"
+      },
+      "presetShortcut": "Phím tắt cho {{name}}",
+      "presetShortcutDescription": "Bắt đầu với thiết lập này hoặc chọn nó khi đang ghi. Phím tắt ban đầu vẫn dùng để dừng ghi.",
+      "assignShortcut": "Gán phím tắt"
     },
     "history": {
       "title": "Lịch sử",
@@ -930,6 +957,7 @@
     "noOptionsFound": "Không tìm thấy tùy chọn"
   },
   "errors": {
+    "selectionEditFailedTitle": "Không thể áp dụng chỉnh sửa",
     "loadDirectory": "Lỗi khi tải thư mục: {{error}}",
     "micPermissionDeniedTitle": "Quyền truy cập micrô bị từ chối",
     "micPermissionDenied": {

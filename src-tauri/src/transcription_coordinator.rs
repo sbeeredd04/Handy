@@ -577,7 +577,32 @@ pub struct TranscriptionCoordinator {
 }
 
 pub fn is_transcribe_binding(id: &str) -> bool {
-    id == "transcribe" || id == "transcribe_with_post_process"
+    id == "transcribe" || crate::settings::is_processing_shortcut(id)
+}
+
+// Changing the outcome must not transfer ownership of the microphone or its
+// key-up edge. The shortcut that started recording still stops it.
+fn switch_requested<'a>(stage: &Stage, input: &'a InputEvent) -> Option<&'a str> {
+    match stage {
+        Stage::Recording(owner)
+            if owner != &input.binding_id
+                && input.is_pressed
+                && input
+                    .binding_id
+                    .starts_with(crate::settings::PROMPT_BINDING_PREFIX) =>
+        {
+            Some(&input.binding_id)
+        }
+        _ => None,
+    }
+}
+
+fn action_id(binding_id: &str) -> &str {
+    if binding_id.starts_with(crate::settings::PROMPT_BINDING_PREFIX) {
+        "transcribe_with_post_process"
+    } else {
+        binding_id
+    }
 }
 
 impl TranscriptionCoordinator {
@@ -618,6 +643,12 @@ impl TranscriptionCoordinator {
                             // sender's stamp, so time spent blocked in a prior
                             // effect (first-activation mic init) cannot turn a
                             // tap into a hold (#2089).
+                            if let Some(preset) = switch_requested(&state.stage, &input) {
+                                if let Some((session, _)) = crate::actions::recording_preset() {
+                                    crate::actions::switch_recording_preset(&app, session, preset);
+                                }
+                                continue;
+                            }
                             let now = input.received_at;
                             if let Some(effect) = state.on_input(input, now) {
                                 run_effect(&app, &mut state, effect);
@@ -757,7 +788,7 @@ fn run_effect(app: &AppHandle, state: &mut CoordinatorState, effect: Effect) {
 /// Execute a start effect; returns whether recording actually began, so the
 /// state machine can roll back its optimistic transition on failure.
 fn start(app: &AppHandle, binding_id: &str, hotkey_string: &str) -> bool {
-    let Some(action) = ACTION_MAP.get(binding_id) else {
+    let Some(action) = ACTION_MAP.get(action_id(binding_id)) else {
         warn!("No action in ACTION_MAP for '{binding_id}'");
         return false;
     };
@@ -772,7 +803,7 @@ fn start(app: &AppHandle, binding_id: &str, hotkey_string: &str) -> bool {
 }
 
 fn stop(app: &AppHandle, binding_id: &str, hotkey_string: &str) {
-    let Some(action) = ACTION_MAP.get(binding_id) else {
+    let Some(action) = ACTION_MAP.get(action_id(binding_id)) else {
         warn!("No action in ACTION_MAP for '{binding_id}'");
         return;
     };
@@ -1154,6 +1185,23 @@ mod tests {
             "cancelled session must not spawn a deferred recording"
         );
         assert_eq!(state.stage, Stage::Idle);
+    }
+
+    #[test]
+    fn preset_switch_only_intercepts_a_different_preset_press_while_recording() {
+        let mut input = toggle_input_for("prompt:agent", false);
+        assert!(is_transcribe_binding(&input.binding_id));
+        assert_eq!(action_id(&input.binding_id), "transcribe_with_post_process");
+        assert_eq!(switch_requested(&Stage::Idle, &input), None);
+        assert_eq!(switch_requested(&Stage::Processing, &input), None);
+        assert_eq!(
+            switch_requested(&Stage::Recording("prompt:agent".into()), &input),
+            None
+        );
+        let stage = Stage::Recording("transcribe".into());
+        assert_eq!(switch_requested(&stage, &input), Some("prompt:agent"));
+        input.is_pressed = false;
+        assert_eq!(switch_requested(&stage, &input), None);
     }
 
     fn toggle_input(external: bool) -> InputEvent {

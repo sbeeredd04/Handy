@@ -1,4 +1,11 @@
 fn main() {
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        println!("cargo:rerun-if-changed=native/selection_edit.c");
+        cc::Build::new()
+            .file("native/selection_edit.c")
+            .compile("handy_selection");
+        println!("cargo:rustc-link-lib=framework=ApplicationServices");
+    }
     #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
     build_apple_intelligence_bridge();
 

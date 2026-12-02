@@ -1,10 +1,20 @@
-# Prompt tester upstream submission
+# Test saved post-processing prompts from Settings
 
-Compare [the standalone branch against Handy main](https://github.com/cjpais/Handy/compare/main...sbeeredd04:Handy:codex/test-post-processing-prompt?expand=1). Suggested title: **Test saved post-processing prompts from Settings**.
+[Open the prefilled PR on GitHub](https://github.com/cjpais/Handy/compare/main...sbeeredd04:Handy:codex/test-post-processing-prompt?expand=1&title=Test+saved+post-processing+prompts+from+Settings&body=%23%23+Before+Submitting+This+PR%0A%0A%2A%2APlease+submit+only+one+fix+or+feature+per+pull+request.+Pull+requests+containing+multiple+fixes+or+features+will+likely+be+closed.%2A%2A%0A%0A%2A%2APlease+confirm+you+have+done+the+following%3A%2A%2A%0A%0A-+%5B+%5D+I+have+searched+%5Bexisting+issues%5D%28https%3A%2F%2Fgithub.com%2Fcjpais%2FHandy%2Fissues%29+and+%5Bpull+requests%5D%28https%3A%2F%2Fgithub.com%2Fcjpais%2FHandy%2Fpulls%29+%28including+closed+ones%29+to+ensure+this+isn%27t+a+duplicate%0A-+%5B+%5D+I+have+read+%5BCONTRIBUTING.md%5D%28https%3A%2F%2Fgithub.com%2Fcjpais%2FHandy%2Fblob%2Fmain%2FCONTRIBUTING.md%29%0A%0A%2A%2AIf+this+is+a+feature+or+change+that+was+previously+closed%2Frejected%3A%2A%2A%0A%0A-+%5B+%5D+I+have+explained+in+the+description+below+why+this+should+be+reconsidered%0A-+%5B+%5D+I+have+gathered+community+feedback+%28link+to+discussion+below%29%0A%0A%23%23+Human+Written+Description%0A%0ATODO+for+the+contributor%3A+write+two+or+three+sentences+about+the+problem+you+encountered+and+why+a+sample+completion+matters+to+you.%0A%0A%23%23+Related+Issues%2FDiscussions%0A%0A%5BDiscussion+1699%5D%28https%3A%2F%2Fgithub.com%2Fcjpais%2FHandy%2Fdiscussions%2F1699%29+describes+the+difference+between+listing+models+and+completing+a+real+prompt.%0A%0A%23%23+Community+Feedback%0A%0AThe+maintainer+welcomed+the+proposal+in+discussion+1699.+Its+author+also+mentioned+an+implementation.+Credit+that+discussion+when+describing+the+motivation.%0A%0A%23%23+Testing%0A%0AThe+standalone+settings+test+exercises+blank+input%2C+a+provider+error%2C+and+a+successful+retry+with+mocked+desktop+IPC.+Frontend+build%2C+lint+and+translation+checks+passed.+The+combined+fork+additionally+exercised+the+shared+backend+inference+path+against+a+locally+running+Ollama+model+with+a+synthetic+transcript.%0A%0A%23%23+Screenshots%2FVideos+%28if+applicable%29%0A%0AThe+tester+is+under+Post+Process+settings.+Use+a+synthetic+transcript+for+a+demonstration.%0A%0A%23%23+AI+Assistance%0A%0A-+%5B+%5D+No+AI+was+used+in+this+PR%0A-+%5Bx%5D+AI+was+used%0A%0A%2A%2AIf+AI+was+used%3A%2A%2A%0A%0A-+Tools+used%3A+OpenAI+Codex%0A-+How+extensively%3A+Codex+implemented+the+settings+panel+and+Tauri+command%2C+wrote+the+regression+test%2C+prepared+translations%2C+and+ran+verification.%0A)
 
-## Before submitting
+## Before Submitting This PR
 
-Review the changes and the upstream checklist. Submit through the GitHub website as requested by the maintainers.
+**Please submit only one fix or feature per pull request. Pull requests containing multiple fixes or features will likely be closed.**
+
+**Please confirm you have done the following:**
+
+- [ ] I have searched [existing issues](https://github.com/cjpais/Handy/issues) and [pull requests](https://github.com/cjpais/Handy/pulls) (including closed ones) to ensure this isn't a duplicate
+- [ ] I have read [CONTRIBUTING.md](https://github.com/cjpais/Handy/blob/main/CONTRIBUTING.md)
+
+**If this is a feature or change that was previously closed/rejected:**
+
+- [ ] I have explained in the description below why this should be reconsidered
+- [ ] I have gathered community feedback (link to discussion below)
 
 ## Human Written Description
 
@@ -22,10 +32,16 @@ The maintainer welcomed the proposal in discussion 1699. Its author also mention
 
 The standalone settings test exercises blank input, a provider error, and a successful retry with mocked desktop IPC. Frontend build, lint and translation checks passed. The combined fork additionally exercised the shared backend inference path against a locally running Ollama model with a synthetic transcript.
 
-## Screenshots/Videos
+## Screenshots/Videos (if applicable)
 
 The tester is under Post Process settings. Use a synthetic transcript for a demonstration.
 
 ## AI Assistance
 
-- [x] AI was used. Codex implemented the settings panel and Tauri command, wrote the regression test, prepared translations, and ran verification.
+- [ ] No AI was used in this PR
+- [x] AI was used
+
+**If AI was used:**
+
+- Tools used: OpenAI Codex
+- How extensively: Codex implemented the settings panel and Tauri command, wrote the regression test, prepared translations, and ran verification.

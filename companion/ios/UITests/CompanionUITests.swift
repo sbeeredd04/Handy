@@ -6,7 +6,7 @@ final class CompanionUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         app.buttons["keyboardHelp"].tap()
-        XCTAssertTrue(app.staticTexts["Enable Handy Keyboard"].exists)
+        XCTAssertTrue(app.navigationBars["Keyboard setup"].waitForExistence(timeout: 5))
         app.buttons["Done"].tap()
 
         app.buttons["My laptop"].tap()
@@ -28,9 +28,13 @@ final class CompanionUITests: XCTestCase {
         let pin = String(repeating: "0", count: 64)
         let token = String(repeating: "A", count: 43)
         let link = try XCTUnwrap(URL(string: "handy://laptop.local:8443/#\(pin).\(token)"))
+        // Complete dismissal of the scanner sheet before opening another system URL.
+        XCTAssertTrue(app.buttons["scanPairing"].waitForExistence(timeout: 5))
+        app.terminate()
         app.open(link)
-        let alert = app.alerts["Pair with laptop?"]
+        let alert = app.alerts.firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 8))
+        XCTAssertTrue(alert.staticTexts["Pair with laptop?"].exists)
         alert.buttons["Cancel"].tap()
         XCTAssertFalse(forget.exists)
 

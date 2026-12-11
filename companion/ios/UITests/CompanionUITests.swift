@@ -1,4 +1,3 @@
-import UIKit
 import XCTest
 
 final class CompanionUITests: XCTestCase {
@@ -19,7 +18,7 @@ final class CompanionUITests: XCTestCase {
     }
 
     @MainActor
-    func testKeyboardSetupAndExplicitLaptopPairing() async throws {
+    func testKeyboardSetupAndExplicitLaptopPairing() throws {
         let app = XCUIApplication()
         app.launch()
         app.buttons["keyboardHelp"].tap()
@@ -48,16 +47,16 @@ final class CompanionUITests: XCTestCase {
         // Complete dismissal of the scanner sheet before opening another system URL.
         XCTAssertTrue(app.buttons["scanPairing"].waitForExistence(timeout: 5))
         app.terminate()
-        let delivered = await UIApplication.shared.open(link)
-        XCTAssertTrue(delivered, "iOS could not open the registered Handy URL.")
+        app.open(link)
+        let open = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["Open"]
+        if open.exists { open.tap() }
         let alert = app.alerts.firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: 8))
         XCTAssertTrue(alert.staticTexts["Pair with laptop?"].exists)
         alert.buttons["Cancel"].tap()
         XCTAssertFalse(forget.exists)
 
-        let deliveredAgain = await UIApplication.shared.open(link)
-        XCTAssertTrue(deliveredAgain)
+        app.open(link)
         alert.buttons["Pair"].tap()
         XCTAssertTrue(app.staticTexts["pairedAddress"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["startRecording"].isEnabled)

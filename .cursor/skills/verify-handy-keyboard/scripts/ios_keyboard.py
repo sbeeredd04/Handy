@@ -49,6 +49,9 @@ def verify(repo, evidence, work, simulator):
 
     run(*harness, "-only-testing:EditorUITests/KeyboardInsertion/testEnableHandyKeyboardInSettings",
         "-resultBundlePath", evidence / "settings.xcresult", "test-without-building")
+    # Xcode reinstalls its UI-test runner for the second test session. Removing
+    # that runner prevents stale installation metadata on recent simulators.
+    run("xcrun", "simctl", "uninstall", simulator, "local.handy.verify.external-editor.ui.xctrunner")
     # Launch from SpringBoard's service after UIKit has registered the newly enabled input mode.
     run("xcrun", "simctl", "launch", simulator, "local.handy.verify.external-editor")
     run(*harness, "-only-testing:EditorUITests/KeyboardInsertion/testSystemKeyboardInsertsIntoExternalEditor",

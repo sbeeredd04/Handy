@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/screen" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp" android:focusableInTouchMode="true">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/app_name" android:textSize="32sp" android:textColor="@color/ink" android:textStyle="bold" />
+        <TextView style="@style/BodyCopy" android:text="@string/setup_intro" />
+        <TextView style="@style/SectionTitle" android:text="@string/setup_heading" />
+        <Button android:id="@+id/mic" style="@style/SetupButton" android:text="@string/allow_mic" />
+        <Button android:id="@+id/enable" style="@style/SetupButton" android:text="@string/enable_keyboard" />
+        <Button android:id="@+id/choose" style="@style/SetupButton" android:text="@string/choose_keyboard" />
+        <TextView style="@style/SectionTitle" android:text="@string/transcribe_on" />
+        <RadioGroup android:id="@+id/modes" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <RadioButton android:id="@+id/phone" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/this_phone" />
+            <RadioButton android:id="@+id/laptop" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/your_laptop" />
+        </RadioGroup>
+        <TextView android:id="@+id/mode_detail" style="@style/BodyCopy" android:accessibilityLiveRegion="polite" />
+        <LinearLayout android:id="@+id/pair_controls" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical">
+            <Button android:id="@+id/scan" style="@style/SetupButton" android:text="@string/scan_code" />
+            <EditText android:id="@+id/pairing" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:minHeight="48dp" android:hint="@string/pairing_hint" android:inputType="textPassword"
+                android:importantForAutofill="no" android:saveEnabled="false" android:maxLength="2048"
+                android:singleLine="true" android:imeOptions="actionDone|flagNoPersonalizedLearning"/>
+            <Button android:id="@+id/save" style="@style/SetupButton" android:text="@string/save_pairing" />
+            <Button android:id="@+id/forget" style="@style/SetupButton" android:text="@string/forget_laptop" />
+        </LinearLayout>
+        <TextView style="@style/SectionTitle" android:text="@string/test_heading" />
+        <EditText android:id="@+id/practice" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minLines="2" android:gravity="top|start" android:inputType="textMultiLine|textCapSentences"
+            android:hint="@string/test_hint" android:importantForAutofill="no" android:saveEnabled="false" />
+    </LinearLayout>
+</ScrollView>

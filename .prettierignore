@@ -19,3 +19,7 @@ src-tauri/src/catalog/catalog.json
 # Misc
 .DS_Store
 *.log
+
+# Android build outputs
+companion/android/.gradle/
+companion/android/**/build/

@@ -47,7 +47,7 @@ test -r "$EMULATOR_INI"
 
 ## Drive
 
-Install the emulator client and prepare the public speech fixture. The Android SDK supplies the matching RPC definitions.
+Install the emulator client and prepare the public speech fixture. The Android SDK supplies the matching RPC definitions. The bridge check uses the whole recording. The keyboard driver verifies the fixture checksum and repeats its closing clause through the emulator microphone.
 
 ```bash
 python3 -m venv "$VERIFY_TMP/venv"
@@ -57,14 +57,14 @@ export VERIFY_PY="$VERIFY_TMP/venv/bin/python"
 curl -fL -o "$VERIFY_TMP/jfk.wav" https://raw.githubusercontent.com/ggml-org/whisper.cpp/master/samples/jfk.wav
 curl -fL -o "$VERIFY_TMP/model.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin
 HANDY_VERIFY_MODEL="$VERIFY_TMP/model.bin" HANDY_VERIFY_WAV="$VERIFY_TMP/jfk.wav" python3 -m unittest discover -s companion/bridge -v
-PYTHONPATH="$VERIFY_TMP" "$VERIFY_PY" .cursor/skills/verify-handy-keyboard/scripts/laptop_dictation.py --serial emulator-5580 --emulator-ini "$EMULATOR_INI" --apk "$APK" --model "$VERIFY_TMP/model.bin" --wav "$VERIFY_TMP/jfk.wav" --evidence "$EVIDENCE"
+PYTHONPATH="$VERIFY_TMP" "$VERIFY_PY" .cursor/skills/verify-handy-keyboard/scripts/laptop_dictation.py --serial emulator-5580 --emulator-ini "$EMULATOR_INI" --apk "$APK" --model "$VERIFY_TMP/model.bin" --wav "$VERIFY_TMP/jfk.wav" --jfk-excerpt --expect 'what you can do for your country' --evidence "$EVIDENCE"
 ```
 
 Add `--check-phone` to exercise the on-device recognizer after the bridge closes. Record the outcome separately. A system image can advertise the service while lacking the language model. Consult the [feature map](features/README.md) for physical-device, QR and error paths.
 
 ## Evidence
 
-Check that **country** appears in the external Contacts editor after the keyboard finishes. Keep the harness output, final editor screenshot, APK SHA-256 and device API level in `$EVIDENCE`. Verify that cancel and changing fields leave their destination empty. Pairing screenshots must omit the private link and QR. An injected public recording exercises Android’s microphone path. Real microphone acoustics, a hardware camera and physical Wi-Fi require a separate phone run.
+Check that **what you can do for your country** appears in the external Contacts editor after the keyboard finishes. Keep the harness output, final editor screenshot, APK SHA-256 and device API level in `$EVIDENCE`. Verify that cancel and changing fields leave their destination empty. Pairing screenshots must omit the private link and QR. An injected public recording exercises Android’s microphone path. Real microphone acoustics, a hardware camera and physical Wi-Fi require a separate phone run.
 
 ## Cleanup
 

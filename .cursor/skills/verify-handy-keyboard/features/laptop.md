@@ -10,7 +10,7 @@ Start the bridge on your laptop, choose **My laptop** on the phone, scan its QR 
 
 ## Driving it with Android and Whisper
 
-Follow the skill’s emulator drive to paste a real session pairing. An external Contacts field must contain **country** after processing the JFK recording. To cover QR on a phone, tap **Scan pairing code** and grant camera access. Verify the displayed address matches the laptop before saving. Stop the bridge and dictate again. The keyboard should report failure and leave the field unchanged. Restart, forget the prior laptop and re-pair to recover.
+Follow the skill’s emulator drive to paste a real session pairing. An external Contacts field must contain **what you can do for your country** after the microphone receives the JFK excerpt. To cover QR on a phone, tap **Scan pairing code** and grant camera access. Verify the displayed address matches the laptop before saving. Stop the bridge and dictate again. The keyboard should report failure and leave the field unchanged. Restart, forget the prior laptop and re-pair to recover.
 
 ## Gotchas
 

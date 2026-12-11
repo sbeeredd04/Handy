@@ -41,4 +41,4 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 On Windows use `gradlew.bat`. The debug APK uses the developer machine’s debug signing key. Installing a locally built variant over the published version requires uninstalling the published app first, which clears its pairing.
 
-[Verification workflow](../.cursor/skills/verify-handy-keyboard/SKILL.md) · [MIT license](../LICENSE) · [Third-party licenses](android/THIRD_PARTY.md)
+[Preview verification results](VERIFICATION.md) · [Verification workflow](../.cursor/skills/verify-handy-keyboard/SKILL.md) · [MIT license](../LICENSE) · [Third-party licenses](android/THIRD_PARTY.md)

@@ -2,6 +2,7 @@
 """Exercise Handy's real Android IME and laptop bridge on a disposable Google APIs AVD."""
 import argparse
 import contextlib
+import hashlib
 from pathlib import Path
 import re
 import signal
@@ -58,6 +59,12 @@ class Device:
     def screenshot(self, path):
         path.write_bytes(subprocess.check_output(self.command + ["exec-out", "screencap", "-p"], timeout=10))
 
+    def new_contact(self):
+        # Create a fresh unsaved draft even when rerunning on the same test AVD.
+        self.shell("am", "force-stop", "com.google.android.contacts")
+        self.shell("am", "start", "-W", "-a", "android.intent.action.INSERT",
+                   "-t", "vnd.android.cursor.dir/contact")
+
 
 @contextlib.contextmanager
 def bridge(args):
@@ -79,25 +86,33 @@ def bridge(args):
                     process.kill()
 
 
-def feed_audio(stub, path, metadata):
+def packets(path, jfk_excerpt):
     with wave.open(str(path), "rb") as wav:
         if wav.getsampwidth() != 2 or wav.getnchannels() != 1:
             raise ValueError("The input fixture must be mono 16-bit PCM")
         rate = wav.getframerate()
         format = emu.AudioFormat(samplingRate=rate, channels=emu.AudioFormat.Mono,
-                                 format=emu.AudioFormat.AUD_FMT_S16, mode=emu.AudioFormat.MODE_REAL_TIME)
+                                 format=emu.AudioFormat.AUD_FMT_S16)
+        if jfk_excerpt:
+            if hashlib.sha256(path.read_bytes()).hexdigest() != "59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e":
+                raise ValueError("Use the unmodified whisper.cpp samples/jfk.wav with --jfk-excerpt")
+            wav.setpos(round(7.85 * rate))
+        speech = wav.readframes(wav.getnframes())
+        if jfk_excerpt:
+            # Three repetitions of the complete final clause, with a short pause.
+            speech = (speech + bytes(round(0.3 * rate) * 2)) * 3
+        size = (rate // 50) * 2
+        pad = emu.AudioPacket(format=format, audio=bytes(size))
+        for _ in range(50):
+            yield pad
+        for offset in range(0, len(speech), size):
+            yield emu.AudioPacket(format=format, audio=speech[offset:offset + size])
+        for _ in range(100):
+            yield pad
 
-        def packets():
-            # Real-time mode needs one 20 ms block per 20 ms of wall time.
-            start = time.monotonic()
-            frames = 0
-            for chunk in iter(lambda: wav.readframes(rate // 50), b""):
-                time.sleep(max(0, start + frames / rate - time.monotonic()))
-                yield emu.AudioPacket(format=format, audio=chunk)
-                frames += len(chunk) // 2
-            time.sleep(0.3)
 
-        stub.injectAudio(packets(), timeout=45, metadata=metadata)
+def start_audio(stub, args, metadata):
+    return stub.injectAudio.future(packets(args.wav, args.jfk_excerpt), timeout=35, metadata=metadata)
 
 
 def emulator_endpoint(args):
@@ -111,6 +126,24 @@ def emulator_endpoint(args):
     return int(config["grpc.port"]), (("authorization", "Bearer " + config["grpc.token"]),)
 
 
+def expect_transcript(device, expected, path, timeout=150):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        nodes = device.nodes()
+        field = next((n for n in nodes if n.get("class") == "android.widget.EditText"
+                      and n.get("package", "").endswith(".contacts") and n.get("focused") == "true"), None)
+        text = "" if field is None else field.get("text", "")
+        if expected.casefold() in text.casefold():
+            device.screenshot(path)
+            return text
+        status = next((n.get("text", "") for n in nodes
+                       if n.get("resource-id") == PACKAGE + ":id/status"), "")
+        if status and not any(state in status for state in ("Listening", "Recording", "Transcribing")):
+            device.screenshot(path.with_name("failed-" + path.name))
+            raise RuntimeError(f"Expected {expected!r} in Contacts, found {text!r}. Keyboard: {status}")
+    raise RuntimeError("Dictation timed out")
+
+
 def verify(args):
     device = Device(args.adb, args.serial)
     port, metadata = emulator_endpoint(args)
@@ -120,7 +153,7 @@ def verify(args):
     if stub.getMicrophoneState(Empty(), timeout=5, metadata=metadata).realAudioEnabled:
         raise RuntimeError("Disable the emulator's host microphone before verifying")
     args.evidence.mkdir(parents=True, exist_ok=True)
-    subprocess.run(device.command + ["install", "-r", args.apk], check=True, timeout=60)
+    subprocess.run(device.command + ["install", "--no-incremental", "-r", args.apk], check=True, timeout=60)
     # Isolated test fixture. Reset Handy on the selected AVD, never touch other apps' data.
     device.shell("pm", "clear", PACKAGE)
     previous_ime = device.shell("settings", "get", "secure", "default_input_method")
@@ -145,8 +178,7 @@ def verify(args):
             device.find(id="forget")
             stub.setClipboard(emu.ClipData(text=""), timeout=5, metadata=metadata)
             print("Saved pairing through Setup", flush=True)
-            device.shell("am", "start", "-W", "-a", "android.intent.action.INSERT",
-                         "-t", "vnd.android.cursor.dir/contact")
+            device.new_contact()
             device.tap(device.find(text="First name", field=True))
             record = device.find(id="record", text="Dictate")
             device.tap(record)
@@ -165,43 +197,32 @@ def verify(args):
             device.tap(device.find(text="First name", field=True))
             device.tap(device.find(id="record"))
             device.find(id="status", text="Recording for your laptop")
-            feed_audio(stub, args.wav, metadata)
+            time.sleep(0.8)
+            start_audio(stub, args, metadata).result()
             device.tap(device.find(id="record", text="Finish"))
-            word = device.find(text=args.expect, field=True, seconds=150)
-            if word.get("focused") != "true":
-                raise AssertionError("Transcript was not inserted in the focused field")
-            device.screenshot(args.evidence / "external-field.png")
-            print("Transcribed audio into the focused Contacts field:", word.get("text"), flush=True)
+            text = expect_transcript(device, args.expect, args.evidence / "external-field.png")
+            print("Transcribed audio into the focused Contacts field:", text, flush=True)
         if args.check_phone:
             # The bridge has exited, so this path cannot use laptop inference.
             device.tap(device.find(id="settings"))
             device.tap(device.find(id="phone"))
-            device.shell("am", "start", "-W", "-a", "android.intent.action.INSERT",
-                         "-t", "vnd.android.cursor.dir/contact")
+            device.new_contact()
             device.tap(device.find(text="Last name", field=True))
             record = device.find(id="record")
             if record.get("enabled") == "true":
                 device.tap(record)
-                feed_audio(stub, args.wav, metadata)
-                status = device.find(id="status")
-                if "Listening" in status.get("text", ""):
-                    device.tap(device.find(id="record"))
-                deadline = time.monotonic() + 45
-                while time.monotonic() < deadline:
-                    nodes = device.nodes()
-                    text = next((n.get("text", "") for n in nodes if n.get("class") == "android.widget.EditText"
-                                 and n.get("focused") == "true"), "")
-                    status = next((n.get("text", "") for n in nodes if n.get("resource-id", "").endswith("/status")), "")
-                    if args.expect.casefold() in text.casefold():
-                        print("On-device transcript:", text, flush=True)
-                        break
-                    if status and "Listening" not in status and "Transcribing" not in status:
-                        raise RuntimeError(f"On-device speech returned no matching transcript. Status: {status}")
-                else:
-                    raise RuntimeError("On-device dictation timed out")
+                # The recognizer may close the guest mic as soon as it detects
+                # the first sentence. A pending injection then needs cancellation.
+                time.sleep(0.6)
+                audio = start_audio(stub, args, metadata)
+                try:
+                    text = expect_transcript(device, args.expect, args.evidence / "phone-result.png", timeout=35)
+                finally:
+                    audio.cancel()
+                print("On-device transcript:", text, flush=True)
             else:
                 print("On-device speech unavailable:", device.find(id="status").get("text"), flush=True)
-            device.screenshot(args.evidence / "phone-result.png")
+                device.screenshot(args.evidence / "phone-result.png")
     finally:
         stub.setClipboard(emu.ClipData(text=""), timeout=5, metadata=metadata)
         if previous_ime and previous_ime != "null":
@@ -226,6 +247,7 @@ if __name__ == "__main__":
     parser.add_argument("--model", required=True)
     parser.add_argument("--whisper-cli", default="whisper-cli")
     parser.add_argument("--wav", type=Path, required=True)
+    parser.add_argument("--jfk-excerpt", action="store_true", help="repeat the final clause of the official whisper.cpp JFK fixture")
     parser.add_argument("--expect", default="country")
     parser.add_argument("--evidence", type=Path, required=True)
     verify(parser.parse_args())

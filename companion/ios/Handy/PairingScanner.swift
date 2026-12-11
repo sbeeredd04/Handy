@@ -14,31 +14,57 @@ struct PairingScanner: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
+            Group {
                 switch state {
                 case .checking:
-                    ProgressView("Preparing camera…")
+                    ProgressView("Preparing camera…").tint(RecorderPalette.accent)
                 case .ready:
-                    Text("Point the camera at the QR code on your laptop.")
-                        .padding(.horizontal)
-                    ScannerCamera(onScan: onScan, onUnavailable: { state = .unavailable })
-                        .accessibilityLabel("Laptop pairing QR code scanner")
-                case .denied, .unavailable:
-                    if state == .denied {
-                        Text("Allow camera access in Settings to scan a code, or paste the laptop’s pairing link.")
-                        Button("Open Settings") {
-                            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                        }
-                    } else {
-                        Text("The camera scanner is unavailable. You can paste the pairing link from your laptop.")
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text("Point the camera at the QR code on your laptop.")
+                            .font(.headline)
+                            .padding(.horizontal, 22)
+                        ScannerCamera(onScan: onScan, onUnavailable: { state = .unavailable })
+                            .accessibilityLabel("Laptop pairing QR code scanner")
                     }
-                    Button("Use pairing link") { dismiss() }
-                        .buttonStyle(.borderedProminent)
-                        .accessibilityIdentifier("scannerUseLink")
+                case .denied, .unavailable:
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 14) {
+                            Image(systemName: "qrcode.viewfinder")
+                                .font(.system(size: 44, weight: .light))
+                                .foregroundStyle(RecorderPalette.accent)
+                                .accessibilityHidden(true)
+                            Text(state == .denied ? "Camera access is off" : "Scanner unavailable")
+                                .font(.title.bold())
+                                .accessibilityAddTraits(.isHeader)
+                            Text(state == .denied
+                                 ? "Allow camera access in Settings to scan your laptop’s code, or copy the pairing link from the bridge."
+                                 : "Copy the pairing link shown by the bridge on your laptop, then paste it in Handy.")
+                                .font(.body)
+                                .foregroundStyle(RecorderPalette.muted)
+                            if state == .denied {
+                                Button("Open Settings") {
+                                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                                }
+                                .frame(minHeight: 44)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(22)
+                    }
+                    .safeAreaInset(edge: .bottom) {
+                        Button("Use pairing link") { dismiss() }
+                            .buttonStyle(RecorderKeyStyle(prominent: true))
+                            .accessibilityIdentifier("scannerUseLink")
+                            .padding(.horizontal, 22)
+                            .padding(.vertical, 10)
+                            .background(RecorderPalette.paper)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(state == .ready ? 0 : 20)
+            .background(RecorderPalette.paper)
+            .foregroundStyle(RecorderPalette.ink)
+            .tint(RecorderPalette.accent)
             .navigationTitle("Scan laptop code")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -2,10 +2,14 @@
 
 Handy records up to one minute at a time. Choose **This iPhone** for Apple’s offline speech recognition or **My laptop** to transcribe with Whisper on your own computer. The preview supports iOS 17 and later. Phone-only recognition also needs a supported device and offline language.
 
+![Handy recorder, cleaned transcript in dark mode, and the keyboard preview in a separate editor](../screenshots/iphone-companion.png)
+
+[Download the iPhone 0.3.0 source](https://github.com/sbeeredd04/Handy/releases/tag/iphone-v0.3.0)
+
 ## Use it
 
 1. Open **Handy**. In iPhone Settings, open **General → Keyboard → Keyboards → Add New Keyboard** and select **Handy** or **Handy Keyboard**. Leave Full Access off.
-2. In Handy, choose **This iPhone**, tap **Record** and allow microphone and speech recognition when prompted. Speak, then tap **Finish recording**. Keep Handy in the foreground until the transcript appears. **Cancel** discards the current recording.
+2. In Handy, choose **This iPhone**, tap **Record** and allow microphone and speech recognition when prompted. The timer shows how long you’ve recorded, and the input meter responds to your voice. Tap **Finish recording** when you’re done. Keep Handy in the foreground until the transcript appears. **Cancel** discards the current recording.
 3. Tap **Send to Keyboard**. Return to your text field, hold the globe key, choose **Handy Keyboard** and tap **Insert transcript**. The keyboard holds the last transcript you sent for ten minutes. Use **Copy** in Handy to paste into an app that disables custom keyboards.
 
 iOS supplies microphone input to the containing app. Switching away while recording cancels that recording. Secure fields use Apple’s system keyboard. [Apple’s custom keyboard guide](https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/CustomKeyboard.html)

@@ -60,6 +60,10 @@ xcrun simctl delete "$UDID"
 test -d "$EVIDENCE/HandyPhone.xcresult"
 ```
 
+## Recorder and keyboard design checks
+
+Run the scheme’s `DesignUITests` on the same simulator. Check that Record is reachable at the largest accessibility text size, keyboard setup opens, and a pairing confirmation shows only the laptop address. Capture the recorder in light and dark appearances. While recording, speak and pause to check that input level follows the microphone and elapsed time stops on Finish. Review Original and Cleaned, send the selected version and confirm the external editor receives that exact text. Check the keyboard in portrait and landscape.
+
 ## Gotchas
 
 Run the tests on the same simulator without parallel cloning so they see the staged fixture. Simulator camera and offline language assets vary. A simulator-based transcription using a prerecorded clip verifies the speech transport. Successful live capture, QR optics and offline recognition on a physical phone need separate evidence. Keep real pairing codes out of screenshots.

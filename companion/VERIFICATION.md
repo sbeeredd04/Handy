@@ -1,5 +1,15 @@
 # Handy Keyboard preview verification
 
+## iPhone 0.3.0 recorder and keyboard
+
+The signed app installed over 0.2.0 on an iPhone 15 Pro and launched. The installed bundle reported version 0.3.0, build 3. Live microphone dictation into Notes was confirmed on this phone with 0.1.0. Hardware testing for this update covered installation and launch.
+
+On iOS Simulator, 31 app and UI tests passed, including the local Whisper and Ollama bridge requests. The external-editor setup fixture ran in a separate drive. With Full Access off, the new keyboard previewed a long sentence and inserted it in full, including text beyond the preview. Space, Delete and the ten-minute handoff expiry worked. All 13 laptop bridge tests passed.
+
+The recorder passed the native clipping and accessibility-trait checks at standard text size. At the largest accessibility text size, Record stayed visible in portrait while the settings scrolled. The keyboard was checked in landscape and in dark mode with increased contrast and larger text. For recording and result screenshots, a simulator-only fixture supplied measured levels and the actual Whisper and Ollama outputs of a synthesized memo. It was excluded from the app. Additional checks exercised Cancel, switching Original and Cleaned, sharing the chosen version, and clearing a result.
+
+[View the recorder, transcript and keyboard](screenshots/iphone-companion.png) · [Apple’s iPhone design guidance](https://developer.apple.com/design/human-interface-guidelines/designing-for-ios/) · [Unslop visual review method](https://github.com/0design/unslop-skill)
+
 ## iPhone 0.2.0 transcript cleanup
 
 The iPhone simulator sent a prerecorded speech fixture to the Whisper bridge and sent a separate filler-heavy transcript through the paired HTTPS cleanup endpoint. The Mac’s installed Ollama model removed the filler and preserved “blue notebook.” A separate end-to-end request cleaned “um can we meet on friday at ten percent interest question mark” into “Can we meet on Friday at 10% interest?” The local Apple Foundation Models runtime and the English fallback were also exercised with a dictated grocery list.

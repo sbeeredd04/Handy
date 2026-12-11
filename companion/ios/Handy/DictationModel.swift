@@ -8,6 +8,15 @@ final class DictationModel: NSObject, ObservableObject, AVAudioRecorderDelegate 
     enum Phase { case idle, requesting, recording, transcribing, cleaning }
     enum TranscriptVersion { case original, cleaned }
 
+    struct RecorderReading: Equatable {
+        var elapsed: TimeInterval = 0
+        var power: Float = -60
+        var peak: Float = -60
+    }
+
+    @Published private(set) var recorderReading = RecorderReading()
+    private var meterTask: Task<Void, Never>?
+
     @Published private(set) var phase: Phase = .idle
     @Published private(set) var originalTranscript = ""
     @Published private(set) var cleanedTranscript: String?
@@ -58,6 +67,7 @@ final class DictationModel: NSObject, ObservableObject, AVAudioRecorderDelegate 
     func start(useLaptop: Bool, pairing: LaptopPairing?, cleanUp: Bool = false) {
         guard phase == .idle else { return }
         message = nil
+        recorderReading = RecorderReading()
         if useLaptop && pairing == nil {
             message = String(localized: "Pair your laptop before recording.")
             return
@@ -106,8 +116,23 @@ final class DictationModel: NSObject, ObservableObject, AVAudioRecorderDelegate 
             let newRecorder = try AVAudioRecorder(url: url, settings: VoiceWAV.settings)
             recorder = newRecorder
             newRecorder.delegate = self
+            newRecorder.isMeteringEnabled = true
             guard newRecorder.record(forDuration: VoiceWAV.maxDuration) else { throw DictationError.microphone }
             phase = .recording
+            meterTask = Task { [weak self, weak newRecorder] in
+                while !Task.isCancelled {
+                    guard let self, let newRecorder, self.sessionID == id, self.phase == .recording else { return }
+                    newRecorder.updateMeters()
+                    let power = newRecorder.averagePower(forChannel: 0)
+                    let peak = newRecorder.peakPower(forChannel: 0)
+                    self.recorderReading = RecorderReading(
+                        elapsed: min(VoiceWAV.maxDuration, max(self.recorderReading.elapsed, newRecorder.currentTime)),
+                        power: power.isFinite ? max(-60, min(0, power)) : -60,
+                        peak: peak.isFinite ? max(-60, min(0, peak)) : -60
+                    )
+                    do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+                }
+            }
         } catch {
             fail(id, String(localized: "Couldn’t start the microphone. Check access and try again."))
         }
@@ -115,6 +140,7 @@ final class DictationModel: NSObject, ObservableObject, AVAudioRecorderDelegate 
 
     func finish() {
         guard phase == .recording, let id = sessionID, let url = recordingURL else { return }
+        recorderReading.elapsed = min(VoiceWAV.maxDuration, max(recorderReading.elapsed, recorder?.currentTime ?? 0))
         phase = .transcribing
         stopMicrophone()
         setDeadline(id, message: String(localized: "Transcription timed out. Try again."))
@@ -159,6 +185,7 @@ final class DictationModel: NSObject, ObservableObject, AVAudioRecorderDelegate 
     func clearTranscript() {
         if phase == .cleaning { cancel() }
         originalTranscript = ""
+        recorderReading = RecorderReading()
         cleanedTranscript = nil
         selectedVersion = .original
         message = nil
@@ -168,6 +195,7 @@ final class DictationModel: NSObject, ObservableObject, AVAudioRecorderDelegate 
         guard phase != .idle else { return }
         let cleaning = phase == .cleaning
         reset()
+        recorderReading = RecorderReading()
         message = cleaning ? String(localized: "Cleanup cancelled. Your original transcript is ready.") : nil
     }
 
@@ -236,10 +264,13 @@ final class DictationModel: NSObject, ObservableObject, AVAudioRecorderDelegate 
     private func fail(_ id: UUID, _ explanation: String) {
         guard id == sessionID else { return }
         reset()
+        recorderReading = RecorderReading()
         message = explanation
     }
 
     private func stopMicrophone() {
+        meterTask?.cancel()
+        meterTask = nil
         recorder?.delegate = nil
         recorder?.stop()
         recorder = nil

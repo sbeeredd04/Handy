@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,8 +24,29 @@ jobs:
           java-version: "17"
       - run: ./gradlew --no-daemon testDebugUnitTest lintRelease assembleDebug
         working-directory: companion/android
-      - run: python3 -m unittest discover -s companion/bridge -v
       - uses: actions/upload-artifact@v4
         with:
           name: handy-keyboard-debug
           path: companion/android/app/build/outputs/apk/debug/app-debug.apk
+
+  laptop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ggml-org/whisper.cpp
+          ref: 96ec4d9823e9d0211944172da35f9f29134af990 # v1.9.6
+          path: .verify-whisper
+      - name: Build the local Whisper decoder
+        run: |
+          cmake -S .verify-whisper -B "$RUNNER_TEMP/whisper-build" -DCMAKE_BUILD_TYPE=Release -DWHISPER_BUILD_TESTS=OFF
+          cmake --build "$RUNNER_TEMP/whisper-build" --config Release --target whisper-cli --parallel 4
+      - name: Transcribe a speech recording through the paired HTTPS bridge
+        run: |
+          export PATH="$RUNNER_TEMP/whisper-build/bin:$PATH"
+          export HANDY_VERIFY_MODEL="$RUNNER_TEMP/ggml-tiny.en.bin"
+          export HANDY_VERIFY_WAV="$PWD/.verify-whisper/samples/jfk.wav"
+          curl -fL --retry 3 -o "$HANDY_VERIFY_MODEL" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin
+          echo "921e4cf8686fdd993dcd081a5da5b6c365bfde1162e72b08d75ac75289920b1f  $HANDY_VERIFY_MODEL" | sha256sum --check -
+          python3 -m unittest discover -s companion/bridge -v

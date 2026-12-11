@@ -101,6 +101,15 @@ class ProtocolTests(unittest.TestCase):
         self.server.recent_requests.clear()
         self.assertEqual(self.request(wav())[0], 200)
 
+    def test_whisper_blank_audio_marker(self):
+        for marker in ("[BLANK_AUDIO]", " [blank_audio]\n [BLANK_AUDIO] "):
+            with self.subTest(marker=marker):
+                self.server.transcribe = lambda _: marker
+                self.assertEqual(self.request(wav()), (422, {"error": "no_transcript"}))
+        sentence = "The clip is marked [BLANK_AUDIO] here."
+        self.server.transcribe = lambda _: sentence
+        self.assertEqual(self.request(wav()), (200, {"text": sentence}))
+
     def test_timeout_and_empty_result_produce_no_transcript(self):
         def timeout(_):
             raise subprocess.TimeoutExpired("whisper-cli", 120)

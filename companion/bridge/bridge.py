@@ -240,7 +240,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(500, error="transcription_failed")
         finally:
             self.server.inference.release()
-        if not text.strip():
+        # Whisper can emit its silence marker once per segment of a quiet recording.
+        if all(word.casefold() == "[blank_audio]" for word in text.split()):
             return self.reply(422, error="no_transcript")
         self.reply(200, text=text)
 

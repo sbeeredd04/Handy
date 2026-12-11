@@ -10,9 +10,16 @@ Handy records up to one minute at a time. Choose **This iPhone** for Apple’s o
 
 iOS supplies microphone input to the containing app. Switching away while recording cancels that recording. Secure fields use Apple’s system keyboard. [Apple’s custom keyboard guide](https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/CustomKeyboard.html)
 
+## Clean up a transcript
+
+Turn on **Clean up transcript** before recording. Handy cleans the text on the same device you chose for transcription. When the wording changes, you can switch between **Original** and **Cleaned** before copying or sending to the keyboard. Cleanup is optional. If it fails, your original words are still available.
+
+- **This iPhone** uses Apple’s on-device language model when available. Apple Intelligence must be enabled, its model must be ready and the language must be supported. Basic English cleanup also works on older phones without a model download or an API key. Other languages keep their original text when the model is unavailable.
+- **My laptop** uses a local Ollama text model and the updated Handy bridge. The bridge can reuse an installed model. [Laptop setup and custom prompts](../bridge/README.md)
+
 ## Use your laptop
 
-1. Download and unpack the [Handy laptop bridge](https://github.com/sbeeredd04/Handy/releases/download/companion-v0.1.0/Handy-Bridge-0.1.0.zip). On macOS with Homebrew, open **Start Handy Bridge.command** and keep its Terminal window open. [Windows, Linux and manual setup](../bridge/README.md)
+1. Download and unpack the [Handy laptop bridge](https://github.com/sbeeredd04/Handy/releases/download/iphone-v0.2.0/Handy-Bridge-0.2.0.zip). On macOS with Homebrew, open **Start Handy Bridge.command** and keep its Terminal window open. [Windows, Linux and manual setup](../bridge/README.md)
 2. Connect the iPhone and laptop to the same Wi-Fi. In Handy select **My laptop → Scan laptop QR code**, or copy the private pairing link and tap **Paste**. Confirm the laptop’s address and allow Local Network access when iOS asks.
 3. Tap **Record**, speak, then tap **Finish recording**. The paired laptop returns the transcript directly over encrypted HTTPS. If you restart the bridge, pair again using its new code.
 

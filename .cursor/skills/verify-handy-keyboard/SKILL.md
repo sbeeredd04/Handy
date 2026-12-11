@@ -5,7 +5,7 @@ description: Verify Handy on a disposable iPhone Simulator or Android emulator. 
 
 # Verify Handy Keyboard
 
-For iPhone, run the [iPhone drive](features/iphone.md) from the checkout root. It covers simulator setup, a real Whisper bridge, app and extension checks, and cleanup.
+For iPhone, run the [iPhone drive](features/iphone.md) from the checkout root. It covers simulator setup, Whisper transcription, local Ollama post-processing, app and extension checks, and teardown.
 
 For Android, run from the checkout root. Use a dedicated Android Virtual Device (AVD). The driver clears Handy Keyboard data there and temporarily selects its IME. Use English for the Contacts and permission-dialog selectors.
 

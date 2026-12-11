@@ -5,12 +5,20 @@ import UIKit
 
 @MainActor
 final class DictationModel: NSObject, ObservableObject, AVAudioRecorderDelegate {
-    enum Phase { case idle, requesting, recording, transcribing }
+    enum Phase { case idle, requesting, recording, transcribing, cleaning }
+    enum TranscriptVersion { case original, cleaned }
 
     @Published private(set) var phase: Phase = .idle
-    @Published private(set) var transcript = ""
+    @Published private(set) var originalTranscript = ""
+    @Published private(set) var cleanedTranscript: String?
+    @Published private(set) var selectedVersion: TranscriptVersion = .original
     @Published private(set) var message: String?
 
+    var transcript: String {
+        selectedVersion == .cleaned ? cleanedTranscript ?? originalTranscript : originalTranscript
+    }
+
+    private var cleanUpAfterTranscription = false
     private var sessionID: UUID?
     private var pairing: LaptopPairing?
     private var recorder: AVAudioRecorder?
@@ -47,7 +55,7 @@ final class DictationModel: NSObject, ObservableObject, AVAudioRecorderDelegate 
                                                name: AVAudioSession.mediaServicesWereResetNotification, object: nil)
     }
 
-    func start(useLaptop: Bool, pairing: LaptopPairing?) {
+    func start(useLaptop: Bool, pairing: LaptopPairing?, cleanUp: Bool = false) {
         guard phase == .idle else { return }
         message = nil
         if useLaptop && pairing == nil {
@@ -64,6 +72,7 @@ final class DictationModel: NSObject, ObservableObject, AVAudioRecorderDelegate 
         let id = UUID()
         sessionID = id
         self.pairing = useLaptop ? pairing : nil
+        cleanUpAfterTranscription = cleanUp
         phase = .requesting
         work = Task { [weak self] in
             guard await AVAudioApplication.requestRecordPermission() else {
@@ -108,10 +117,7 @@ final class DictationModel: NSObject, ObservableObject, AVAudioRecorderDelegate 
         guard phase == .recording, let id = sessionID, let url = recordingURL else { return }
         phase = .transcribing
         stopMicrophone()
-        deadline = Task { [weak self] in
-            do { try await Task.sleep(for: .seconds(150)) } catch { return }
-            self?.fail(id, String(localized: "Transcription timed out. Try again."))
-        }
+        setDeadline(id, message: String(localized: "Transcription timed out. Try again."))
         if let pairing {
             work = Task { [weak self] in
                 do {
@@ -130,6 +136,7 @@ final class DictationModel: NSObject, ObservableObject, AVAudioRecorderDelegate 
             let request = SFSpeechURLRecognitionRequest(url: url)
             request.requiresOnDeviceRecognition = true
             request.shouldReportPartialResults = false
+            request.addsPunctuation = cleanUpAfterTranscription
             request.taskHint = .dictation
             speechTask = recognizer.recognitionTask(with: request) { [weak self] result, error in
                 if let result, result.isFinal {
@@ -144,23 +151,86 @@ final class DictationModel: NSObject, ObservableObject, AVAudioRecorderDelegate 
         }
     }
 
-    func clearTranscript() { transcript = "" }
+    func selectVersion(_ version: TranscriptVersion) {
+        guard version != .cleaned || cleanedTranscript != nil else { return }
+        selectedVersion = version
+    }
 
-    func cancel() {
-        guard phase != .idle else { return }
-        reset()
+    func clearTranscript() {
+        if phase == .cleaning { cancel() }
+        originalTranscript = ""
+        cleanedTranscript = nil
+        selectedVersion = .original
         message = nil
     }
 
-    private func accept(_ id: UUID, text: String) {
-        guard id == sessionID else { return }
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else {
-            fail(id, DictationError.noSpeech.localizedDescription)
-            return
-        }
+    func cancel() {
+        guard phase != .idle else { return }
+        let cleaning = phase == .cleaning
         reset()
-        transcript = trimmed
+        message = cleaning ? String(localized: "Cleanup cancelled. Your original transcript is ready.") : nil
+    }
+
+    private func accept(_ id: UUID, text: String) {
+        guard id == sessionID, phase == .transcribing else { return }
+        presentTranscript(text, cleanUp: cleanUpAfterTranscription, pairing: pairing)
+    }
+
+    // Release the recording as soon as recognition finishes. Text cleanup has its own
+    // cancellable session so a late result can never replace a newer dictation.
+    @discardableResult
+    func presentTranscript(_ text: String, cleanUp: Bool, pairing: LaptopPairing?,
+                           using clean: @escaping (String, LaptopPairing?) async throws -> String = cleanTranscript)
+        -> Task<Void, Never>? {
+        reset()
+        let raw = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !raw.isEmpty else {
+            message = DictationError.noSpeech.localizedDescription
+            return nil
+        }
+        originalTranscript = raw
+        cleanedTranscript = nil
+        selectedVersion = .original
+        message = nil
+        guard cleanUp else { return nil }
+
+        let id = UUID()
+        sessionID = id
+        phase = .cleaning
+        setDeadline(id, message: String(localized: "Cleanup timed out. Your original transcript is ready."))
+        work = Task { [weak self] in
+            guard !Task.isCancelled, self?.sessionID == id else { return }
+            do {
+                let result = try await clean(raw, pairing).trimmingCharacters(in: .whitespacesAndNewlines)
+                guard let self, self.sessionID == id else { return }
+                self.reset()
+                if result.isEmpty {
+                    self.message = String(localized: "Cleanup returned no text. Your original transcript is ready.")
+                } else if result != raw {
+                    self.cleanedTranscript = result
+                    self.selectedVersion = .cleaned
+                }
+            } catch {
+                guard let self, self.sessionID == id else { return }
+                let explanation = pairing == nil
+                    ? String(localized: "Cleanup on this iPhone couldn’t finish. Your original transcript is ready.")
+                    : String(localized: "Laptop cleanup couldn’t finish. Your original transcript is ready.")
+                self.fail(id, String(localized: "\(explanation) \(error.localizedDescription)"))
+            }
+        }
+        return work
+    }
+
+    private nonisolated static func cleanTranscript(_ text: String, pairing: LaptopPairing?) async throws -> String {
+        if let pairing { return try await BridgeClient.cleanUp(text, pairing: pairing) }
+        return try await TranscriptCleanup.clean(text)
+    }
+
+    private func setDeadline(_ id: UUID, message: String) {
+        deadline = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(150)) } catch { return }
+            self?.fail(id, message)
+        }
     }
 
     private func fail(_ id: UUID, _ explanation: String) {
@@ -194,6 +264,7 @@ final class DictationModel: NSObject, ObservableObject, AVAudioRecorderDelegate 
             self.recordingURL = nil
         }
         pairing = nil
+        cleanUpAfterTranscription = false
         phase = .idle
     }
 
@@ -225,7 +296,7 @@ final class DictationModel: NSObject, ObservableObject, AVAudioRecorderDelegate 
 
     @objc nonisolated private func mediaReset() {
         Task { @MainActor [weak self] in
-            guard let self, let id = self.sessionID else { return }
+            guard let self, self.phase != .cleaning, let id = self.sessionID else { return }
             self.fail(id, String(localized: "Audio services restarted. Try again."))
         }
     }

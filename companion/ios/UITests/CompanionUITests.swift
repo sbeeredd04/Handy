@@ -2,6 +2,22 @@ import XCTest
 
 final class CompanionUITests: XCTestCase {
     @MainActor
+    func testCleanupPreferenceSurvivesRelaunch() {
+        let app = XCUIApplication()
+        app.launch()
+        let toggle = app.switches["cleanupToggle"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 8))
+        let before = toggle.value as? String
+        toggle.tap()
+        let selected = toggle.value as? String
+        XCTAssertNotEqual(selected, before)
+        app.terminate()
+        app.launch()
+        XCTAssertEqual(toggle.value as? String, selected)
+        toggle.tap()
+    }
+
+    @MainActor
     func testKeyboardSetupAndExplicitLaptopPairing() throws {
         let app = XCUIApplication()
         app.launch()

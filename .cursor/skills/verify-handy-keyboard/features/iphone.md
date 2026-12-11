@@ -40,6 +40,10 @@ xcodebuild test -project "$project" -scheme HandyPhone -destination "id=$UDID" -
 xcrun xcresulttool get test-results tests --path "$EVIDENCE/HandyPhone.xcresult"
 ```
 
+For laptop cleanup, add `--cleanup-model "$LOCAL_OLLAMA_MODEL"` when starting the helper. The server must have that on-disk model available in Ollama. The iPhone XCTest sends a sentence with a leading filler and checks the answer contains the requested object and removes the filler. The fixture marker opts this test in.
+
+On iPhone enable **Clean up transcript**, record a short sentence with a filler, then check **Original** and **Cleaned** and insert the selected version. With the laptop cleanup service unavailable, check that you can send the original transcript.
+
 The live bridge test must pass and transcribe the public clip. A mismatched certificate must fail. The UI test opens keyboard setup, checks the scanner’s exit path, cancels a pairing, confirms it, relaunches the app and forgets the laptop. Exercise the external-editor fixture with XcodeGen installed. This helper creates its own simulator, drives iOS Settings to enable the shipped keyboard, opens an independent editor, selects Handy using the globe and verifies the entire field value. Its result bundle includes a screenshot and survives simulator cleanup.
 
 ```sh

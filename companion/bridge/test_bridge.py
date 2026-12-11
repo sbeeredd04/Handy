@@ -9,6 +9,7 @@ import subprocess
 import sys
 import threading
 import unittest
+from unittest import mock
 from urllib.parse import urlsplit
 import wave
 
@@ -25,7 +26,7 @@ def wav(frames=160, channels=1, sample=b"\x01\x00"):
     return data.getvalue()
 
 
-def send_clip(port, pin, token, body, **overrides):
+def send_clip(port, pin, token, body, *, path="/v1/transcribe", **overrides):
     # Paired private CA identity: verify the exact live leaf before sending credentials.
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     context.check_hostname = False
@@ -38,7 +39,7 @@ def send_clip(port, pin, token, body, **overrides):
             raise ValueError("certificate pin mismatch")
         headers = {"Authorization": "Bearer " + token, "Content-Type": "audio/wav"}
         headers.update(overrides)
-        conn.request("POST", "/v1/transcribe", body=body, headers=headers)
+        conn.request("POST", path, body=body, headers=headers)
         result = conn.getresponse()
         return result.status, json.load(result)
     finally:
@@ -120,6 +121,160 @@ class ProtocolTests(unittest.TestCase):
         )
         self.server.transcribe = lambda _: ""
         self.assertEqual(self.request(wav()), (422, {"error": "no_transcript"}))
+
+    def cleanup(self, body, token=None, **headers):
+        return send_clip(
+            self.server.server_port,
+            self.pin,
+            token or self.server.token,
+            body,
+            path="/v1/cleanup",
+            **{"Content-Type": "application/json", **headers},
+        )
+
+    def test_cleanup_auth_availability_and_shared_capacity(self):
+        body = json.dumps(
+            {"text": "um bonjour", "language": "fr-FR"}, ensure_ascii=False
+        ).encode()
+        self.assertEqual(
+            self.cleanup(body, token="expired"), (401, {"error": "pair_again"})
+        )
+        self.assertEqual(self.cleanup(body), (501, {"error": "cleanup_unavailable"}))
+        self.server.cleanup = mock.Mock(return_value="Bonjour !")
+        with self.server.inference:
+            self.assertEqual(self.cleanup(body), (503, {"error": "laptop_busy"}))
+        self.server.cleanup.assert_not_called()
+        self.assertEqual(self.cleanup(body), (200, {"text": "Bonjour !"}))
+        self.server.cleanup.assert_called_once_with("um bonjour", "fr-FR")
+        self.assertEqual(self.audio_received, [])
+        self.assertEqual(self.request(wav())[0], 200)
+
+    def test_cleanup_rejects_invalid_or_oversized_text_and_never_forwards_model_options(
+        self,
+    ):
+        self.server.cleanup = mock.Mock()
+        for body in [
+            b"{}",
+            b"[]",
+            b"\xff",
+            b'{"text":" "}',
+            b'{"text":"ok","language":"not a locale"}',
+            b'{"text":"ok","model":"elsewhere"}',
+            json.dumps({"text": "é" * 4097}).encode(),
+        ]:
+            with self.subTest(size=len(body)):
+                self.assertEqual(self.cleanup(body), (422, {"error": "invalid_text"}))
+        self.assertEqual(self.cleanup(b"x", **{"Content-Type": "text/plain"})[0], 415)
+        self.assertEqual(self.cleanup(b"", **{"Content-Length": "999999"})[0], 413)
+        self.server.cleanup.assert_not_called()
+
+    def test_cleanup_failure_keeps_transcription_available(self):
+        self.server.cleanup = mock.Mock(
+            side_effect=bridge.CleanupError(504, "cleanup_timed_out")
+        )
+        self.assertEqual(
+            self.cleanup(b'{"text":"hello"}'), (504, {"error": "cleanup_timed_out"})
+        )
+        self.assertEqual(self.request(wav())[0], 200)
+
+
+class LocalModelTests(unittest.TestCase):
+    def test_remote_and_embedding_models_never_receive_transcript(self):
+        for details in [
+            {"remote_host": "remote", "capabilities": ["completion"]},
+            {"remote_model": "alias", "capabilities": ["completion"]},
+            {"capabilities": ["embedding"]},
+        ]:
+            with (
+                self.subTest(details=details),
+                mock.patch.object(bridge, "ollama_json", return_value=details) as api,
+            ):
+                with self.assertRaises(bridge.CleanupError) as rejected:
+                    bridge.ollama_cleaner("example:1b")("private dictation", "en")
+                self.assertEqual(rejected.exception.status, 501)
+                api.assert_called_once_with("/api/show", {"model": "example:1b:local"})
+        for name in (
+            "example:cloud",
+            "example:7b-cloud",
+            "https://elsewhere",
+            "bad\nname",
+        ):
+            self.assertIsNone(bridge.local_model_ref(name))
+
+    def test_local_selector_and_custom_prompt_keep_text_in_user_role(self):
+        replies = [
+            {"capabilities": ["completion"]},
+            {"done": True, "done_reason": "stop", "message": {"content": "Résumé."}},
+        ]
+        with mock.patch.object(bridge, "ollama_json", side_effect=replies) as api:
+            self.assertEqual(
+                bridge.ollama_cleaner("local-model", "Use sentence case.")(
+                    "résumé", "fr"
+                ),
+                "Résumé.",
+            )
+        request = api.call_args_list[-1].args[1]
+        self.assertEqual(request["model"], "local-model:latest:local")
+        self.assertEqual(request["messages"][1], {"role": "user", "content": "résumé"})
+        self.assertIn("Use sentence case.", request["messages"][0]["content"])
+        self.assertNotIn("résumé", request["messages"][0]["content"])
+
+    def test_incomplete_or_empty_inference_fails(self):
+        for response in [
+            {"done": False},
+            {"done": True, "done_reason": "length", "message": {"content": "partial"}},
+            {"done": True, "done_reason": "stop", "message": {"content": " "}},
+        ]:
+            with mock.patch.object(
+                bridge,
+                "ollama_json",
+                side_effect=[{"capabilities": ["completion"]}, response],
+            ):
+                with self.assertRaises(bridge.CleanupError) as failure:
+                    bridge.ollama_cleaner("example")("hello", "en")
+                self.assertEqual(failure.exception.status, 502)
+
+
+@unittest.skipUnless(
+    os.environ.get("HANDY_VERIFY_MODEL")
+    and os.environ.get("HANDY_VERIFY_CLEANUP_MODEL"),
+    "supply a Whisper file and an installed local Ollama chat model for the live cleanup test",
+)
+class RealCleanupTests(unittest.TestCase):
+    def test_paired_cli_cleans_a_question_without_answering_it(self):
+        command = [
+            sys.executable,
+            str(Path(__file__).with_name("bridge.py")),
+            "--port",
+            "0",
+            "--model",
+            os.environ["HANDY_VERIFY_MODEL"],
+            "--cleanup-model",
+            os.environ["HANDY_VERIFY_CLEANUP_MODEL"],
+        ]
+        with subprocess.Popen(command, stdout=subprocess.PIPE, text=True) as process:
+            try:
+                process.stdout.readline()
+                link = urlsplit(process.stdout.readline().strip())
+                pin, token = link.fragment.split(".")
+                raw = "um can we meet on friday at ten percent interest question mark"
+                status, response = send_clip(
+                    link.port,
+                    pin,
+                    token,
+                    json.dumps({"text": raw, "language": "en-US"}).encode(),
+                    path="/v1/cleanup",
+                    **{"Content-Type": "application/json"},
+                )
+                self.assertEqual(status, 200, response)
+                cleaned = response["text"]
+                self.assertTrue(cleaned.startswith("Can we meet"), cleaned)
+                self.assertIn("Friday", cleaned)
+                self.assertIn("10%", cleaned)
+                self.assertTrue(cleaned.endswith("?"), cleaned)
+            finally:
+                process.terminate()
+                process.wait(timeout=10)
 
 
 @unittest.skipUnless(

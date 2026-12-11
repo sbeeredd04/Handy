@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 struct ContentView: View {
     @StateObject private var dictation = DictationModel()
     @AppStorage("handy.useLaptop") private var useLaptop = false
+    @AppStorage("handy.cleanUpTranscript") private var cleanUp = false
     @State private var pairing = PairingStore.load()
     @State private var alert: AppAlert?
     @State private var showingKeyboardHelp = false
@@ -165,6 +166,9 @@ struct ContentView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
+            Toggle("Clean up transcript", isOn: $cleanUp)
+                .accessibilityHint("Applies cleanup on the selected device after transcription.")
+                .accessibilityIdentifier("cleanupToggle")
         }
         .disabled(dictation.phase != .idle)
     }
@@ -175,7 +179,7 @@ struct ContentView: View {
             case .idle:
                 Button {
                     feedback = nil
-                    dictation.start(useLaptop: useLaptop, pairing: pairing)
+                    dictation.start(useLaptop: useLaptop, pairing: pairing, cleanUp: cleanUp)
                 } label: {
                     Label("Record", systemImage: "mic.fill")
                         .frame(maxWidth: .infinity)
@@ -200,6 +204,9 @@ struct ContentView: View {
             case .transcribing:
                 ProgressView("Transcribing…")
                     .accessibilityIdentifier("transcribing")
+            case .cleaning:
+                ProgressView("Cleaning up transcript…")
+                    .accessibilityIdentifier("cleaningTranscript")
             }
             if dictation.phase != .idle {
                 Button("Cancel", role: .cancel) { dictation.cancel() }
@@ -219,6 +226,18 @@ struct ContentView: View {
             Text("Last completed transcript")
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
+            if dictation.cleanedTranscript != nil {
+                Picker("Transcript version", selection: Binding(
+                    get: { dictation.selectedVersion }, set: { dictation.selectVersion($0) }
+                )) {
+                    Text("Original").tag(DictationModel.TranscriptVersion.original)
+                        .accessibilityIdentifier("originalVersion")
+                    Text("Cleaned").tag(DictationModel.TranscriptVersion.cleaned)
+                        .accessibilityIdentifier("cleanedVersion")
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("transcriptVersion")
+            }
             Text(verbatim: dictation.transcript)
                 .textSelection(.enabled)
                 .privacySensitive()

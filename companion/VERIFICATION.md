@@ -1,8 +1,14 @@
-# Handy Keyboard 0.1.0 preview verification
+# Handy Keyboard preview verification
 
-## iPhone
+## iPhone 0.2.0 transcript cleanup
 
-The signed iOS app and embedded keyboard passed signature verification and installed on a physical iPhone 15 Pro running iOS 27.2. The app launched and remained running on the unlocked device.
+The iPhone simulator sent a prerecorded speech fixture to the Whisper bridge and sent a separate filler-heavy transcript through the paired HTTPS cleanup endpoint. The Mac’s installed Ollama model removed the filler and preserved “blue notebook.” A separate end-to-end request cleaned “um can we meet on friday at ten percent interest question mark” into “Can we meet on Friday at 10% interest?” The local Apple Foundation Models runtime and the English fallback were also exercised with a dictated grocery list.
+
+Tests cover cancellation, a late reply after a new session, unsupported bridge versions, empty model output, original/cleaned selection, language and number preservation, cleanup preference persistence, and keeping the original when cleanup fails. The 13 bridge tests passed with real whisper.cpp and a local Ollama model enabled.
+
+## iPhone 0.1.0 dictation and keyboard
+
+The signed iOS app and embedded keyboard passed signature verification and installed on a physical iPhone 15 Pro running iOS 27.2. The app launched and remained running on the unlocked device. The tester also confirmed that their spoken transcript appeared in Apple Notes using the Handy keyboard.
 
 | Surface                | Observed result                                                                                                                                                                                                                                                                                                              |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

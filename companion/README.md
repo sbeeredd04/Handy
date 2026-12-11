@@ -1,6 +1,6 @@
 # Handy Keyboard
 
-**On iPhone**, record in Handy and send the finished transcript to the keyboard. [Install and use the iPhone companion](ios/README.md).
+**On iPhone**, record in Handy, optionally clean up the text on your phone or paired laptop, and send your chosen version to the keyboard. [Install and use the iPhone companion](ios/README.md).
 
 **On Android**, Handy Keyboard puts a **Dictate** button in your Android keyboard picker. It inserts your words into the current text field. Use **Switch keyboard** to return to typing.
 

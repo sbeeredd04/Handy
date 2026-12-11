@@ -55,5 +55,27 @@ if [[ -z "$address" ]]; then
     echo "Connect to the same Wi-Fi as your phone and enter the Mac's local IPv4 address."
     read -r address
 fi
+set -- --host "$address" --model "$model"
+cleanup_model="${HANDY_CLEANUP_MODEL:-}"
+if [[ -z "$cleanup_model" ]]; then
+    installed="$(python3 bridge.py --list-cleanup-models 2>/dev/null || true)"
+    if [[ -n "$installed" ]]; then
+        echo "Ollama models available on this Mac for transcript cleanup:"
+        printf '%s\n' "$installed"
+        while true; do
+            read -r -p "Enter a model from the list, or press Return to skip cleanup: " cleanup_model
+            if [[ -z "$cleanup_model" ]] || printf '%s\n' "$installed" | grep -Fxq -- "$cleanup_model"; then
+                break
+            fi
+            echo "Enter the full model name shown above."
+        done
+    fi
+fi
+if [[ -n "$cleanup_model" ]]; then
+    set -- "$@" --cleanup-model "$cleanup_model"
+    if [[ -n "${HANDY_CLEANUP_PROMPT_FILE:-}" ]]; then
+        set -- "$@" --cleanup-prompt-file "$HANDY_CLEANUP_PROMPT_FILE"
+    fi
+fi
 echo "In Handy Keyboard on your phone, choose My laptop and scan the pairing code."
-exec python3 bridge.py --host "$address" --model "$model"
+exec python3 bridge.py "$@"

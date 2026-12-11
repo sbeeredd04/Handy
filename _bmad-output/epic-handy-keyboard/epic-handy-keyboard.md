@@ -20,3 +20,7 @@ The first release is an Android voice input method, a separate laptop bridge, an
 ## iPhone companion
 
 Record in the foreground app. For phone processing, require local recognition for the current language. For laptop processing, confirm the bridge’s address and verify its certificate before uploading audio. Finish, send the transcript, switch to Handy in an external editor and tap **Insert transcript**. Only the latest explicitly sent text is available and it expires after ten minutes. [iPhone acceptance checks](../../.cursor/skills/verify-handy-keyboard/features/iphone.md)
+
+## Post-processing
+
+A user can opt into desktop-style transcript cleanup on their selected device, compare the original to the cleaned version, and send their choice to the keyboard. Laptop cleanup uses a local language model on the paired machine. A missing model, an older bridge, cancellation or a failed cleanup leaves the original available.

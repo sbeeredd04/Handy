@@ -8,12 +8,15 @@
 
 /* Begin PBXBuildFile section */
 		00880BBF8F38C2A40642AAB2 /* HandyKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 07AF67E7F789A8A161BCF7FC /* HandyKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		32862C53F591F470C6D76065 /* TranscriptCleanup.swift in Sources */ = {isa = PBXBuildFile; fileRef = E046D9338EE4020E3BBB1A92 /* TranscriptCleanup.swift */; };
 		3293D6B700631B7E2D49F5E1 /* HandoffTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC33DE467FB71AE19E81C6C6 /* HandoffTests.swift */; };
 		3645FEDECE42AB74F862C28D /* HandyPhoneApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 285887948AE87D19BCCFD50A /* HandyPhoneApp.swift */; };
 		3A5FD411F2371624300E5850 /* DictationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A83AB9776B777194C38A825 /* DictationTests.swift */; };
 		3BD3AB4327F6D520D31711BE /* PairingScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E44E2F38B5D63F838B1DC16 /* PairingScanner.swift */; };
 		444EEFABD1107443D4275C1A /* CompanionUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16A8D9C109E363234440B49F /* CompanionUITests.swift */; };
 		60CF1DE57A3CDD1BCECDC2FA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 2D4ACC9EEA4D530572F55C2F /* PrivacyInfo.xcprivacy */; };
+		736AAF72BB0EBE97D0FD87E2 /* DictationCleanupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9C15E96F7451B73BBC3A094 /* DictationCleanupTests.swift */; };
+		7E7CCF8EC2D6E5B556B48B9F /* TranscriptCleanupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16F45DBD8AFB33AC482E7136 /* TranscriptCleanupTests.swift */; };
 		92E84A819B4C36D09FACFAE0 /* BridgeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AB793676665B65E25ED3FF9 /* BridgeClient.swift */; };
 		9FF94BF5555DC25AF386F357 /* TranscriptHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93E8B7D6A3DEE3AFCEBE4CC4 /* TranscriptHandoff.swift */; };
 		C656920333E4539DCDB76012 /* TranscriptHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93E8B7D6A3DEE3AFCEBE4CC4 /* TranscriptHandoff.swift */; };
@@ -66,6 +69,7 @@
 		07AF67E7F789A8A161BCF7FC /* HandyKeyboard.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = HandyKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		0EF3938C8111F7888B693D8F /* HandyPhone.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HandyPhone.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		16A8D9C109E363234440B49F /* CompanionUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionUITests.swift; sourceTree = "<group>"; };
+		16F45DBD8AFB33AC482E7136 /* TranscriptCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptCleanupTests.swift; sourceTree = "<group>"; };
 		194BF58EE6B475B48D30B3AD /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		1E44E2F38B5D63F838B1DC16 /* PairingScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingScanner.swift; sourceTree = "<group>"; };
 		20C0C322AF311C463B5F9081 /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
@@ -76,10 +80,12 @@
 		7A83AB9776B777194C38A825 /* DictationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationTests.swift; sourceTree = "<group>"; };
 		8AB793676665B65E25ED3FF9 /* BridgeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeClient.swift; sourceTree = "<group>"; };
 		93E8B7D6A3DEE3AFCEBE4CC4 /* TranscriptHandoff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptHandoff.swift; sourceTree = "<group>"; };
+		B9C15E96F7451B73BBC3A094 /* DictationCleanupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationCleanupTests.swift; sourceTree = "<group>"; };
 		BB50BD0D74B62C7D31BCEBF8 /* BridgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeTests.swift; sourceTree = "<group>"; };
 		CB0ED535DD47E96246BFCA75 /* DictationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationModel.swift; sourceTree = "<group>"; };
 		CF7ACA01D296256B93BAE752 /* HandyPhoneUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HandyPhoneUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DC33DE467FB71AE19E81C6C6 /* HandoffTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoffTests.swift; sourceTree = "<group>"; };
+		E046D9338EE4020E3BBB1A92 /* TranscriptCleanup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptCleanup.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -93,6 +99,7 @@
 				285887948AE87D19BCCFD50A /* HandyPhoneApp.swift */,
 				1E44E2F38B5D63F838B1DC16 /* PairingScanner.swift */,
 				2D4ACC9EEA4D530572F55C2F /* PrivacyInfo.xcprivacy */,
+				E046D9338EE4020E3BBB1A92 /* TranscriptCleanup.swift */,
 			);
 			path = Handy;
 			sourceTree = "<group>";
@@ -101,8 +108,10 @@
 			isa = PBXGroup;
 			children = (
 				BB50BD0D74B62C7D31BCEBF8 /* BridgeTests.swift */,
+				B9C15E96F7451B73BBC3A094 /* DictationCleanupTests.swift */,
 				7A83AB9776B777194C38A825 /* DictationTests.swift */,
 				DC33DE467FB71AE19E81C6C6 /* HandoffTests.swift */,
+				16F45DBD8AFB33AC482E7136 /* TranscriptCleanupTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -313,8 +322,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				D3EA2851B4B91A098FA0FFC8 /* BridgeTests.swift in Sources */,
+				736AAF72BB0EBE97D0FD87E2 /* DictationCleanupTests.swift in Sources */,
 				3A5FD411F2371624300E5850 /* DictationTests.swift in Sources */,
 				3293D6B700631B7E2D49F5E1 /* HandoffTests.swift in Sources */,
+				7E7CCF8EC2D6E5B556B48B9F /* TranscriptCleanupTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -327,6 +338,7 @@
 				CDEFCC5FD41D884BAFB150DA /* DictationModel.swift in Sources */,
 				3645FEDECE42AB74F862C28D /* HandyPhoneApp.swift in Sources */,
 				3BD3AB4327F6D520D31711BE /* PairingScanner.swift in Sources */,
+				32862C53F591F470C6D76065 /* TranscriptCleanup.swift in Sources */,
 				C656920333E4539DCDB76012 /* TranscriptHandoff.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -440,7 +452,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -454,7 +466,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				HANDY_BUNDLE_ID = com.sbeeredd04.handy.phone;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(HANDY_BUNDLE_ID)";
@@ -535,7 +547,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -555,7 +567,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				HANDY_BUNDLE_ID = com.sbeeredd04.handy.phone;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

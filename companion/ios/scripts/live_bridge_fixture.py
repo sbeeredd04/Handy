@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--model", required=True, type=Path, help="local whisper.cpp GGML model")
     parser.add_argument("--wav", required=True, type=Path, help="whisper.cpp samples/jfk.wav")
     parser.add_argument("--whisper-cli", default="whisper-cli")
+    parser.add_argument("--cleanup-model", help="installed local Ollama model to verify laptop cleanup")
     parser.add_argument("--bundle-id", default="com.sbeeredd04.handy.phone")
     args = parser.parse_args()
     if not args.wav.is_file():
@@ -36,6 +37,8 @@ def main():
     bridge = Path(__file__).resolve().parents[2] / "bridge" / "bridge.py"
     command = [sys.executable, "-u", str(bridge), "--model", str(args.model), "--whisper-cli",
                args.whisper_cli, "--host", "127.0.0.1", "--port", "0", "--language", "en"]
+    if args.cleanup_model:
+        command.extend(["--cleanup-model", args.cleanup_model])
     stop = Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stop.set())
@@ -56,6 +59,8 @@ def main():
                     shutil.copyfile(args.wav, cache / "jfk.wav")
                     temporary = cache / "pairing.tmp"
                     temporary.write_text(link, encoding="utf-8")
+                    if args.cleanup_model:
+                        (cache / "cleanup").touch()
                     temporary.replace(cache / "pairing.txt")
                     installed.add(cache)
                     print("Live fixture ready. Run HandyPhoneTests on this simulator. Press Ctrl-C to clean up.", flush=True)
@@ -72,6 +77,7 @@ def main():
                 if pairing.exists() and pairing.read_text(encoding="utf-8") == link:
                     pairing.unlink()
                     (cache / "jfk.wav").unlink(missing_ok=True)
+                    (cache / "cleanup").unlink(missing_ok=True)
                     if not any(cache.iterdir()):
                         cache.rmdir()
 

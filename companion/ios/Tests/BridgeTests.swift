@@ -53,7 +53,29 @@ final class BridgeTests: XCTestCase {
         } catch is CancellationError {}
     }
 
+    func testCleanupRejectsInvalidInputBeforeConnecting() async throws {
+        let pairing = try LaptopPairing("handy://localhost:1/#\(pin).\(token)")
+        for input in ["   ", String(repeating: "🍎", count: 2049)] {
+            do {
+                _ = try await BridgeClient.cleanUp(input, pairing: pairing)
+                XCTFail("Cleanup accepted an invalid transcript")
+            } catch BridgeError.invalidTranscript {}
+        }
+    }
+
     #if targetEnvironment(simulator)
+    func testLiveLaptopCleanup() async throws {
+        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        let folder = caches.appendingPathComponent("HandyBridgeVerification")
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: folder.appendingPathComponent("cleanup").path),
+                          "Live local language model not provisioned")
+        let link = try String(contentsOf: folder.appendingPathComponent("pairing.txt"), encoding: .utf8)
+        let text = try await BridgeClient.cleanUp("um please bring the blue notebook", locale: Locale(identifier: "en-US"),
+                                                  pairing: LaptopPairing(link))
+        XCTAssertTrue(text.lowercased().contains("blue notebook"))
+        XCTAssertFalse(text.lowercased().hasPrefix("um"))
+    }
+
     func testKeychainSaveReplaceAndForget() throws {
         let previous = PairingStore.load()
         defer {

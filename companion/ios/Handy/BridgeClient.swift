@@ -4,13 +4,15 @@ import Network
 import Security
 
 enum BridgeError: LocalizedError {
-    case invalidPairing, keychain, invalidClip, unavailable, localNetworkDenied, timedOut, invalidResponse, refused(Int)
+    case invalidPairing, keychain, invalidClip, unavailable, localNetworkDenied, timedOut, invalidResponse, invalidTranscript, cleanupUnavailable, refused(Int)
 
     var errorDescription: String? {
         switch self {
         case .invalidPairing: return String(localized: "Paste the full pairing link from the laptop bridge.")
         case .keychain: return String(localized: "Handy couldn’t update the saved pairing. Unlock this device and try again.")
         case .invalidClip: return String(localized: "Record a clip of up to 60 seconds.")
+        case .invalidTranscript: return String(localized: "The transcript is empty or too long to clean up.")
+        case .cleanupUnavailable: return String(localized: "Update the Handy bridge and start it with a local cleanup model.")
         case .unavailable: return String(localized: "Check that the bridge is running and pair again if it restarted.")
         case .localNetworkDenied: return String(localized: "Allow Handy to access the Local Network in iPhone Settings, then try again.")
         case .timedOut: return String(localized: "The laptop took too long to respond.")
@@ -101,9 +103,28 @@ enum BridgeClient {
     static func transcribe(wav: Data, pairing: LaptopPairing) async throws -> String {
         try Task.checkCancellation()
         guard wav.count > 44, wav.count <= 60 * 16_000 * 2 + 4096 else { throw BridgeError.invalidClip }
-        let upload = BridgeUpload(pairing)
+        return try await post(wav, operation: .transcribe, pairing: pairing)
+    }
+
+    static func cleanUp(_ text: String, locale: Locale = .current, pairing: LaptopPairing) async throws -> String {
+        try Task.checkCancellation()
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, text.utf8.count <= 8192
+        else { throw BridgeError.invalidTranscript }
+        let language = locale.language.languageCode?.identifier ?? "und"
+        let body = try JSONEncoder().encode(["text": text, "language": language])
+        do {
+            return try await post(body, operation: .cleanup, pairing: pairing)
+        } catch BridgeError.refused(404) {
+            throw BridgeError.cleanupUnavailable
+        } catch BridgeError.refused(501) {
+            throw BridgeError.cleanupUnavailable
+        }
+    }
+
+    private static func post(_ body: Data, operation: BridgeOperation, pairing: LaptopPairing) async throws -> String {
+        let upload = BridgeUpload(pairing, operation: operation)
         return try await withTaskCancellationHandler {
-            try await upload.run(wav)
+            try await upload.run(body)
         } onCancel: {
             upload.cancel()
         }
@@ -147,17 +168,30 @@ enum BridgeResponse {
     }
 }
 
+private enum BridgeOperation: String {
+    case transcribe, cleanup
+
+    var contentType: String {
+        switch self {
+        case .transcribe: return "audio/wav"
+        case .cleanup: return "application/json"
+        }
+    }
+}
+
 // All mutable state and network callbacks run on this request's serial queue.
 private final class BridgeUpload: @unchecked Sendable {
     private let queue = DispatchQueue(label: "HandyPhone.BridgeUpload")
     private let connection: NWConnection
     private let pairing: LaptopPairing
+    private let operation: BridgeOperation
     private var continuation: CheckedContinuation<String, Error>?
     private var timer: DispatchSourceTimer?
     private var cancelled = false
     private var response = Data()
 
-    init(_ pairing: LaptopPairing) {
+    init(_ pairing: LaptopPairing, operation: BridgeOperation) {
+        self.operation = operation
         self.pairing = pairing
         let tls = NWProtocolTLS.Options()
         let options = tls.securityProtocolOptions
@@ -178,7 +212,7 @@ private final class BridgeUpload: @unchecked Sendable {
                                   port: NWEndpoint.Port(integerLiteral: pairing.port), using: parameters)
     }
 
-    func run(_ wav: Data) async throws -> String {
+    func run(_ body: Data) async throws -> String {
         try await withCheckedThrowingContinuation { result in
             queue.async {
                 guard !self.cancelled else { result.resume(throwing: CancellationError()); return }
@@ -195,7 +229,7 @@ private final class BridgeUpload: @unchecked Sendable {
                     switch state {
                     case .ready:
                         timer.schedule(deadline: .now() + 145)
-                        self.send(wav)
+                        self.send(body)
                     case .failed, .waiting(.tls):
                         self.finish(.failure(BridgeError.unavailable))
                     default: break
@@ -213,14 +247,14 @@ private final class BridgeUpload: @unchecked Sendable {
         }
     }
 
-    private func send(_ wav: Data) {
+    private func send(_ body: Data) {
         guard continuation != nil else { return }
         // NWConnection becomes ready only after the pinned TLS handshake succeeds.
-        let headers = ["POST /v1/transcribe HTTP/1.1", "Host: \(pairing.displayAddress)",
-                       "Authorization: Bearer \(pairing.token)", "Content-Type: audio/wav",
-                       "Content-Length: \(wav.count)", "Connection: close", "", ""]
+        let headers = ["POST /v1/\(operation.rawValue) HTTP/1.1", "Host: \(pairing.displayAddress)",
+                       "Authorization: Bearer \(pairing.token)", "Content-Type: \(operation.contentType)",
+                       "Content-Length: \(body.count)", "Connection: close", "", ""]
         var request = Data(headers.joined(separator: "\r\n").utf8)
-        request.append(wav)
+        request.append(body)
         connection.send(content: request, completion: .contentProcessed { error in
             if error != nil { self.finish(.failure(BridgeError.unavailable)) }
             else { self.receive() }

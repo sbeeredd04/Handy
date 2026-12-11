@@ -6,11 +6,11 @@
 
 Handy is a cross-platform desktop application that provides simple, privacy-focused speech transcription. Press a shortcut, speak, and have your words appear in any text field. This happens on your own computer without sending any information to the cloud.
 
-## Handy Keyboard for Android
+## Handy Keyboard for iPhone and Android
 
-This fork also ships a voice keyboard for Android. Dictate into the current text field using a supported phone’s offline speech service or pair a laptop running Whisper on the same Wi-Fi.
+This fork includes a mobile dictation companion. On iPhone, record in Handy, send the result to Handy Keyboard and insert it into a text field. On Android, dictate directly in the keyboard. Both support offline speech on compatible phones and can send recordings to Whisper on your own laptop over Wi-Fi.
 
-[Download the Android preview and laptop bridge](https://github.com/sbeeredd04/Handy/releases/tag/companion-v0.1.0) · [Set up or build Handy Keyboard](companion/README.md)
+[iPhone setup and source](companion/ios/README.md) · [Download the Android preview and laptop bridge](https://github.com/sbeeredd04/Handy/releases/tag/companion-v0.1.0) · [Set up or build Handy Keyboard](companion/README.md)
 
 ## Why Handy?
 

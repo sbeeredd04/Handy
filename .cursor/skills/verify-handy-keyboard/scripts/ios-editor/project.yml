@@ -1,0 +1,28 @@
+name: ExternalEditor
+options:
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    GENERATE_INFOPLIST_FILE: YES
+    SWIFT_VERSION: "5.0"
+targets:
+  Editor:
+    type: application
+    platform: iOS
+    sources: [Editor]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: local.handy.verify.external-editor
+  EditorUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{ target: Editor }]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: local.handy.verify.external-editor.ui
+schemes:
+  ExternalEditor:
+    build:
+      targets: { Editor: all }
+    test:
+      targets: [EditorUITests]

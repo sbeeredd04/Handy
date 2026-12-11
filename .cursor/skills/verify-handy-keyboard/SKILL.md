@@ -1,11 +1,13 @@
 ---
 name: verify-handy-keyboard
-description: Drive Handy Keyboard on a disposable Android emulator and verify dictation through a real laptop Whisper model, editor insertion, cancellation, and phone support.
+description: Verify Handy on a disposable iPhone Simulator or Android emulator. Exercise phone and laptop dictation, explicit keyboard insertion and cancellation.
 ---
 
 # Verify Handy Keyboard
 
-Run from the checkout root. Use a dedicated Android Virtual Device (AVD). The driver clears Handy Keyboard data there and temporarily selects its IME. Use English for the Contacts and permission-dialog selectors.
+For iPhone, run the [iPhone drive](features/iphone.md) from the checkout root. It covers simulator setup, a real Whisper bridge, app and extension checks, and cleanup.
+
+For Android, run from the checkout root. Use a dedicated Android Virtual Device (AVD). The driver clears Handy Keyboard data there and temporarily selects its IME. Use English for the Contacts and permission-dialog selectors.
 
 ## Launch
 

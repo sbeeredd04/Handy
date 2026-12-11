@@ -1,0 +1,673 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		00880BBF8F38C2A40642AAB2 /* HandyKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 07AF67E7F789A8A161BCF7FC /* HandyKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		3293D6B700631B7E2D49F5E1 /* HandoffTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC33DE467FB71AE19E81C6C6 /* HandoffTests.swift */; };
+		3645FEDECE42AB74F862C28D /* HandyPhoneApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 285887948AE87D19BCCFD50A /* HandyPhoneApp.swift */; };
+		3A5FD411F2371624300E5850 /* DictationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A83AB9776B777194C38A825 /* DictationTests.swift */; };
+		3BD3AB4327F6D520D31711BE /* PairingScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E44E2F38B5D63F838B1DC16 /* PairingScanner.swift */; };
+		444EEFABD1107443D4275C1A /* CompanionUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16A8D9C109E363234440B49F /* CompanionUITests.swift */; };
+		60CF1DE57A3CDD1BCECDC2FA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 2D4ACC9EEA4D530572F55C2F /* PrivacyInfo.xcprivacy */; };
+		92E84A819B4C36D09FACFAE0 /* BridgeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AB793676665B65E25ED3FF9 /* BridgeClient.swift */; };
+		9FF94BF5555DC25AF386F357 /* TranscriptHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93E8B7D6A3DEE3AFCEBE4CC4 /* TranscriptHandoff.swift */; };
+		C656920333E4539DCDB76012 /* TranscriptHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93E8B7D6A3DEE3AFCEBE4CC4 /* TranscriptHandoff.swift */; };
+		CDEFCC5FD41D884BAFB150DA /* DictationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB0ED535DD47E96246BFCA75 /* DictationModel.swift */; };
+		D3EA2851B4B91A098FA0FFC8 /* BridgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB50BD0D74B62C7D31BCEBF8 /* BridgeTests.swift */; };
+		D489FAFA16010587961A6A1A /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20C0C322AF311C463B5F9081 /* KeyboardViewController.swift */; };
+		DAAB69127D80F5FAFCD5C2AE /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BD1DBB9C7B9E0BC9FDA1C26 /* ContentView.swift */; };
+		E601A4392F42D7AFB9F74B52 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 194BF58EE6B475B48D30B3AD /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		22F8A495EF0B7EE367418AF9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8F3F2E62C2411CADD763F71D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7F40AC107A7ECFE0BE2E1687;
+			remoteInfo = HandyKeyboard;
+		};
+		5BC70F800847D38128BC80F1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8F3F2E62C2411CADD763F71D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FCCF43B703BF05E3976E8701;
+			remoteInfo = HandyPhone;
+		};
+		859F75D327533AB1DE061A0F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8F3F2E62C2411CADD763F71D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FCCF43B703BF05E3976E8701;
+			remoteInfo = HandyPhone;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		6D0B7B3C9D28477CCFD8814F /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				00880BBF8F38C2A40642AAB2 /* HandyKeyboard.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		07AF67E7F789A8A161BCF7FC /* HandyKeyboard.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = HandyKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		0EF3938C8111F7888B693D8F /* HandyPhone.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HandyPhone.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		16A8D9C109E363234440B49F /* CompanionUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionUITests.swift; sourceTree = "<group>"; };
+		194BF58EE6B475B48D30B3AD /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		1E44E2F38B5D63F838B1DC16 /* PairingScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingScanner.swift; sourceTree = "<group>"; };
+		20C0C322AF311C463B5F9081 /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
+		285887948AE87D19BCCFD50A /* HandyPhoneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandyPhoneApp.swift; sourceTree = "<group>"; };
+		2BD1DBB9C7B9E0BC9FDA1C26 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		2D4ACC9EEA4D530572F55C2F /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		3222F06F7EF8AACD461E02EB /* HandyPhoneTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HandyPhoneTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7A83AB9776B777194C38A825 /* DictationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationTests.swift; sourceTree = "<group>"; };
+		8AB793676665B65E25ED3FF9 /* BridgeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeClient.swift; sourceTree = "<group>"; };
+		93E8B7D6A3DEE3AFCEBE4CC4 /* TranscriptHandoff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptHandoff.swift; sourceTree = "<group>"; };
+		BB50BD0D74B62C7D31BCEBF8 /* BridgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeTests.swift; sourceTree = "<group>"; };
+		CB0ED535DD47E96246BFCA75 /* DictationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationModel.swift; sourceTree = "<group>"; };
+		CF7ACA01D296256B93BAE752 /* HandyPhoneUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HandyPhoneUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DC33DE467FB71AE19E81C6C6 /* HandoffTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandoffTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1FD2CA07E77F6B0BA1DEBB16 /* Handy */ = {
+			isa = PBXGroup;
+			children = (
+				194BF58EE6B475B48D30B3AD /* Assets.xcassets */,
+				8AB793676665B65E25ED3FF9 /* BridgeClient.swift */,
+				2BD1DBB9C7B9E0BC9FDA1C26 /* ContentView.swift */,
+				CB0ED535DD47E96246BFCA75 /* DictationModel.swift */,
+				285887948AE87D19BCCFD50A /* HandyPhoneApp.swift */,
+				1E44E2F38B5D63F838B1DC16 /* PairingScanner.swift */,
+				2D4ACC9EEA4D530572F55C2F /* PrivacyInfo.xcprivacy */,
+			);
+			path = Handy;
+			sourceTree = "<group>";
+		};
+		1FFD2A4CE10A4BFFF5A3D228 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				BB50BD0D74B62C7D31BCEBF8 /* BridgeTests.swift */,
+				7A83AB9776B777194C38A825 /* DictationTests.swift */,
+				DC33DE467FB71AE19E81C6C6 /* HandoffTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		299222CE24EC975008C60A24 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				93E8B7D6A3DEE3AFCEBE4CC4 /* TranscriptHandoff.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		533369B7BE11EAF2FCCC94E6 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				16A8D9C109E363234440B49F /* CompanionUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		9A3A373CA5E1927A3A4039FD = {
+			isa = PBXGroup;
+			children = (
+				1FD2CA07E77F6B0BA1DEBB16 /* Handy */,
+				EEC9204A774DC3A348A52948 /* Keyboard */,
+				299222CE24EC975008C60A24 /* Shared */,
+				1FFD2A4CE10A4BFFF5A3D228 /* Tests */,
+				533369B7BE11EAF2FCCC94E6 /* UITests */,
+				BEDBBC8B92004D79B2452732 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BEDBBC8B92004D79B2452732 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				07AF67E7F789A8A161BCF7FC /* HandyKeyboard.appex */,
+				0EF3938C8111F7888B693D8F /* HandyPhone.app */,
+				3222F06F7EF8AACD461E02EB /* HandyPhoneTests.xctest */,
+				CF7ACA01D296256B93BAE752 /* HandyPhoneUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		EEC9204A774DC3A348A52948 /* Keyboard */ = {
+			isa = PBXGroup;
+			children = (
+				20C0C322AF311C463B5F9081 /* KeyboardViewController.swift */,
+			);
+			path = Keyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4CABDC7C7CD6F06334EF5947 /* HandyPhoneUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E483C6388C6A0CFEDE9C05DD /* Build configuration list for PBXNativeTarget "HandyPhoneUITests" */;
+			buildPhases = (
+				4F25A850BC6622A521628020 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F915754E15421A2DC025B87B /* PBXTargetDependency */,
+			);
+			name = HandyPhoneUITests;
+			packageProductDependencies = (
+			);
+			productName = HandyPhoneUITests;
+			productReference = CF7ACA01D296256B93BAE752 /* HandyPhoneUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		7F40AC107A7ECFE0BE2E1687 /* HandyKeyboard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BCAE75B2E56D3E737783DEC5 /* Build configuration list for PBXNativeTarget "HandyKeyboard" */;
+			buildPhases = (
+				008633DE83E7F7D2FDD8E2B6 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HandyKeyboard;
+			packageProductDependencies = (
+			);
+			productName = HandyKeyboard;
+			productReference = 07AF67E7F789A8A161BCF7FC /* HandyKeyboard.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		9CEEAEF991D7EBA687EB320E /* HandyPhoneTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CD6D26BD10898AC5B319FD7C /* Build configuration list for PBXNativeTarget "HandyPhoneTests" */;
+			buildPhases = (
+				55B9608D9C48886F4E91E695 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				59A0689AF85FE287D25E60D1 /* PBXTargetDependency */,
+			);
+			name = HandyPhoneTests;
+			packageProductDependencies = (
+			);
+			productName = HandyPhoneTests;
+			productReference = 3222F06F7EF8AACD461E02EB /* HandyPhoneTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		FCCF43B703BF05E3976E8701 /* HandyPhone */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 10B41E4F19CC778D86B9E5B2 /* Build configuration list for PBXNativeTarget "HandyPhone" */;
+			buildPhases = (
+				7021D14DB9F0069DBC915F0D /* Sources */,
+				FF42B8FA010DDED4FB5CC77D /* Resources */,
+				6D0B7B3C9D28477CCFD8814F /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C00216123B5DCFA9CFAE3129 /* PBXTargetDependency */,
+			);
+			name = HandyPhone;
+			packageProductDependencies = (
+			);
+			productName = HandyPhone;
+			productReference = 0EF3938C8111F7888B693D8F /* HandyPhone.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8F3F2E62C2411CADD763F71D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					4CABDC7C7CD6F06334EF5947 = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = FCCF43B703BF05E3976E8701;
+					};
+					7F40AC107A7ECFE0BE2E1687 = {
+						ProvisioningStyle = Automatic;
+						SystemCapabilities = "[\"com.apple.Keychain\": [\"enabled\": 1]]";
+					};
+					9CEEAEF991D7EBA687EB320E = {
+						ProvisioningStyle = Automatic;
+					};
+					FCCF43B703BF05E3976E8701 = {
+						ProvisioningStyle = Automatic;
+						SystemCapabilities = "[\"com.apple.Keychain\": [\"enabled\": 1]]";
+					};
+				};
+			};
+			buildConfigurationList = 8896389A3DA7C063ABDA2252 /* Build configuration list for PBXProject "HandyPhone" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 9A3A373CA5E1927A3A4039FD;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = BEDBBC8B92004D79B2452732 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				FCCF43B703BF05E3976E8701 /* HandyPhone */,
+				7F40AC107A7ECFE0BE2E1687 /* HandyKeyboard */,
+				9CEEAEF991D7EBA687EB320E /* HandyPhoneTests */,
+				4CABDC7C7CD6F06334EF5947 /* HandyPhoneUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		FF42B8FA010DDED4FB5CC77D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E601A4392F42D7AFB9F74B52 /* Assets.xcassets in Resources */,
+				60CF1DE57A3CDD1BCECDC2FA /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		008633DE83E7F7D2FDD8E2B6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D489FAFA16010587961A6A1A /* KeyboardViewController.swift in Sources */,
+				9FF94BF5555DC25AF386F357 /* TranscriptHandoff.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4F25A850BC6622A521628020 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				444EEFABD1107443D4275C1A /* CompanionUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		55B9608D9C48886F4E91E695 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D3EA2851B4B91A098FA0FFC8 /* BridgeTests.swift in Sources */,
+				3A5FD411F2371624300E5850 /* DictationTests.swift in Sources */,
+				3293D6B700631B7E2D49F5E1 /* HandoffTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7021D14DB9F0069DBC915F0D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				92E84A819B4C36D09FACFAE0 /* BridgeClient.swift in Sources */,
+				DAAB69127D80F5FAFCD5C2AE /* ContentView.swift in Sources */,
+				CDEFCC5FD41D884BAFB150DA /* DictationModel.swift in Sources */,
+				3645FEDECE42AB74F862C28D /* HandyPhoneApp.swift in Sources */,
+				3BD3AB4327F6D520D31711BE /* PairingScanner.swift in Sources */,
+				C656920333E4539DCDB76012 /* TranscriptHandoff.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		59A0689AF85FE287D25E60D1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FCCF43B703BF05E3976E8701 /* HandyPhone */;
+			targetProxy = 859F75D327533AB1DE061A0F /* PBXContainerItemProxy */;
+		};
+		C00216123B5DCFA9CFAE3129 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7F40AC107A7ECFE0BE2E1687 /* HandyKeyboard */;
+			targetProxy = 22F8A495EF0B7EE367418AF9 /* PBXContainerItemProxy */;
+		};
+		F915754E15421A2DC025B87B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FCCF43B703BF05E3976E8701 /* HandyPhone */;
+			targetProxy = 5BC70F800847D38128BC80F1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		045A277B9699FC98ABEAC54E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HANDY_BUNDLE_ID).uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = HandyPhone;
+			};
+			name = Debug;
+		};
+		692C71687622346ACC259D8B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Shared.entitlements;
+				INFOPLIST_FILE = Config/Keyboard.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HANDY_BUNDLE_ID).keyboard";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		A0D1217377323B7C45369406 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Shared.entitlements;
+				INFOPLIST_FILE = Config/Keyboard.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HANDY_BUNDLE_ID).keyboard";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A0FEE306ACB98B5CFC6A6010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				HANDY_BUNDLE_ID = com.sbeeredd04.handy.phone;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HANDY_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		CAF83ABC34AECF1BB45F0C1E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HANDY_BUNDLE_ID).tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HandyPhone.app/HandyPhone";
+			};
+			name = Debug;
+		};
+		D1256B4346D79CDC16896673 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HANDY_BUNDLE_ID).tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HandyPhone.app/HandyPhone";
+			};
+			name = Release;
+		};
+		EE3B23E19C403FDD107A9BE7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				HANDY_BUNDLE_ID = com.sbeeredd04.handy.phone;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HANDY_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		EF5DD43D86B0F878AC322C0C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(HANDY_BUNDLE_ID).uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = HandyPhone;
+			};
+			name = Release;
+		};
+		F4CA5B27966E8B1980F6468F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/Shared.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Config/App.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_NAME = HandyPhone;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		F658A64E24EF8C6D280DD43F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/Shared.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Config/App.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_NAME = HandyPhone;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		10B41E4F19CC778D86B9E5B2 /* Build configuration list for PBXNativeTarget "HandyPhone" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F658A64E24EF8C6D280DD43F /* Debug */,
+				F4CA5B27966E8B1980F6468F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8896389A3DA7C063ABDA2252 /* Build configuration list for PBXProject "HandyPhone" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EE3B23E19C403FDD107A9BE7 /* Debug */,
+				A0FEE306ACB98B5CFC6A6010 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BCAE75B2E56D3E737783DEC5 /* Build configuration list for PBXNativeTarget "HandyKeyboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A0D1217377323B7C45369406 /* Debug */,
+				692C71687622346ACC259D8B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CD6D26BD10898AC5B319FD7C /* Build configuration list for PBXNativeTarget "HandyPhoneTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CAF83ABC34AECF1BB45F0C1E /* Debug */,
+				D1256B4346D79CDC16896673 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E483C6388C6A0CFEDE9C05DD /* Build configuration list for PBXNativeTarget "HandyPhoneUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				045A277B9699FC98ABEAC54E /* Debug */,
+				EF5DD43D86B0F878AC322C0C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 8F3F2E62C2411CADD763F71D /* Project object */;
+}

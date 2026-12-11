@@ -1,0 +1,35 @@
+name: Handy for iPhone
+on:
+  push:
+    branches: ["**"]
+    paths: ["companion/ios/**", ".github/workflows/handy-iphone.yml"]
+  pull_request:
+    paths: ["companion/ios/**", ".github/workflows/handy-iphone.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build iPhone and verify the embedded keyboard
+        working-directory: companion/ios
+        run: |
+          xcodebuild -project HandyPhone.xcodeproj -scheme HandyPhone -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/device" CODE_SIGNING_ALLOWED=NO build
+          test -d "$RUNNER_TEMP/device/Build/Products/Release-iphoneos/HandyPhone.app/PlugIns/HandyKeyboard.appex"
+      - name: Test on iPhone Simulator
+        working-directory: companion/ios
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for runtime, devices in sorted(json.load(sys.stdin)["devices"].items(), reverse=True) if ".iOS-" in runtime for d in devices if d["name"].startswith("iPhone")))')
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          xcodebuild test -project HandyPhone.xcodeproj -scheme HandyPhone -destination "id=$device" -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/HandyPhone.xcresult"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: handy-iphone-test-results
+          path: ${{ runner.temp }}/HandyPhone.xcresult

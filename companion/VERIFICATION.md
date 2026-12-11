@@ -1,5 +1,23 @@
 # Handy Keyboard 0.1.0 preview verification
 
+## iPhone
+
+The signed iOS app and embedded keyboard passed signature verification and installed on a physical iPhone 15 Pro running iOS 27.2.
+
+| Surface                | Observed result                                                                                                                                                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Laptop transcription   | The iOS Simulator client sent a public speech recording to a local whisper.cpp bridge and received a transcript containing “country.” A different certificate pin failed before the server received an HTTP request.           |
+| Keyboard insertion     | The app’s production handoff saved a synthetic sentence in the shared device-only Keychain. In a separate editor with no Handy entitlements, the enabled keyboard inserted the exact text after a tap. Full Access stayed off. |
+| Pairing and storage    | UI tests rejected and confirmed pairing, persisted the selection across relaunch, and forgot the laptop. Tests checked Keychain replacement, expiry, clearing and malformed links.                                             |
+| Recording format       | Tests checked bytes against a 16 kHz mono PCM WAV, capped input at 60 seconds and rejected silence and the wrong sample rate.                                                                                                  |
+| Phone-only recognition | The iOS 27 simulator’s offline recognizer failed to initialize for the public speech fixture. Successful offline dictation, physical microphone capture and optical QR scanning still need hardware verification.              |
+
+<img src="screenshots/iphone-keyboard.png" alt="Handy Keyboard inserted the test sentence in a separate iPhone Simulator text editor" width="280">
+
+[Run the iPhone checks](../.cursor/skills/verify-handy-keyboard/features/iphone.md)
+
+## Android
+
 | Surface                  | Observed result                                                                                                                                                                                                                                   |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Installation and setup   | The signed APK installed on Android 11 and 15 emulators. On Android 11 the microphone permission, Android keyboard enablement and system picker completed. The keyboard explained that local recognition was unavailable and offered laptop mode. |

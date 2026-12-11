@@ -1,10 +1,12 @@
 # Handy Keyboard
 
-Handy Keyboard puts a **Dictate** button in your Android keyboard picker. It inserts your words into the current text field. Use **Switch keyboard** to return to typing.
+**On iPhone**, record in Handy and send the finished transcript to the keyboard. [Install and use the iPhone companion](ios/README.md).
+
+**On Android**, Handy Keyboard puts a **Dictate** button in your Android keyboard picker. It inserts your words into the current text field. Use **Switch keyboard** to return to typing.
 
 [Download Handy Keyboard and the laptop bridge](https://github.com/sbeeredd04/Handy/releases/tag/companion-v0.1.0)
 
-## Set up the phone
+## Set up Android
 
 1. Open the release on an Android 8 or newer phone. Download and open **Handy-Keyboard-0.1.0.apk**. If Android asks, allow the browser or file manager to install this APK.
 2. Open **Handy Keyboard**. Tap **Allow microphone**, then **Enable Handy Keyboard**. Android asks you to confirm enabling a keyboard. Return to Handy and tap **Choose keyboard**.

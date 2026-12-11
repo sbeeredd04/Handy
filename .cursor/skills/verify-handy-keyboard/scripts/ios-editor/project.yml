@@ -13,11 +13,18 @@ targets:
     sources: [Editor]
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: local.handy.verify.external-editor
+  # XCTest manages this separate target. The editor is launched independently.
+  HarnessHost:
+    type: application
+    platform: iOS
+    sources: [Editor]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: local.handy.verify.harness-host
   EditorUITests:
     type: bundle.ui-testing
     platform: iOS
     sources: [Tests]
-    dependencies: [{ target: Editor }]
+    dependencies: [{ target: HarnessHost }]
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: local.handy.verify.external-editor.ui
 schemes:

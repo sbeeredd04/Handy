@@ -30,6 +30,14 @@ def verify(repo, evidence, work, simulator):
              "-scheme", scheme, "-derivedDataPath", build, *platform]
     run(*handy, "build-for-testing")
     run("xcrun", "simctl", "install", simulator, build / "Build/Products/Debug-iphonesimulator/HandyPhone.app")
+    editor = work / "editor"
+    shutil.copytree(Path(__file__).resolve().parent / "ios-editor", editor)
+    run("xcodegen", "generate", "--spec", editor / "project.yml", "--project", editor)
+    editor_build = work / "editor-build"
+    harness = ["xcodebuild", "-project", editor / "ExternalEditor.xcodeproj", "-scheme", "ExternalEditor",
+               "-derivedDataPath", editor_build, *platform]
+    run(*harness, "build-for-testing")
+    run("xcrun", "simctl", "install", simulator, editor_build / "Build/Products/Debug-iphonesimulator/Editor.app")
     data = Path(output("xcrun", "simctl", "get_app_container", simulator, bundle, "data"))
     marker = data / "Library/Caches/HandyKeyboardVerification"
     marker.parent.mkdir(parents=True, exist_ok=True)
@@ -39,12 +47,12 @@ def verify(repo, evidence, work, simulator):
     if marker.exists():
         raise RuntimeError("The staging test did not consume its simulator fixture marker.")
 
-    editor = work / "editor"
-    shutil.copytree(Path(__file__).resolve().parent / "ios-editor", editor)
-    run("xcodegen", "generate", "--spec", editor / "project.yml", "--project", editor)
-    run("xcodebuild", "-project", editor / "ExternalEditor.xcodeproj", "-scheme", "ExternalEditor",
-        "-derivedDataPath", work / "editor-build", *platform,
-        "-resultBundlePath", evidence / "editor.xcresult", "test")
+    run(*harness, "-only-testing:EditorUITests/KeyboardInsertion/testEnableHandyKeyboardInSettings",
+        "-resultBundlePath", evidence / "settings.xcresult", "test-without-building")
+    # Launch from SpringBoard's service after UIKit has registered the newly enabled input mode.
+    run("xcrun", "simctl", "launch", simulator, "local.handy.verify.external-editor")
+    run(*harness, "-only-testing:EditorUITests/KeyboardInsertion/testSystemKeyboardInsertsIntoExternalEditor",
+        "-resultBundlePath", evidence / "editor.xcresult", "test-without-building")
 
 
 def main():
@@ -53,7 +61,7 @@ def main():
     args = parser.parse_args()
     evidence = args.evidence.resolve()
     evidence.mkdir(parents=True, exist_ok=False)
-    repo = Path(output("git", "-C", Path(__file__).resolve().parent, "rev-parse", "--show-toplevel"))
+    repo = Path(__file__).resolve().parents[4]
     runtimes = json.loads(output("xcrun", "simctl", "list", "runtimes", "--json"))["runtimes"]
     ios = [r for r in runtimes if r["isAvailable"] and r["name"].startswith("iOS ")
            and int(r["version"].split(".")[0]) >= 17]
@@ -66,7 +74,7 @@ def main():
     try:
         run("xcrun", "simctl", "boot", simulator)
         run("xcrun", "simctl", "bootstatus", simulator, "-b")
-        with tempfile.TemporaryDirectory(prefix="handy-keyboard-") as temp:
+        with tempfile.TemporaryDirectory(prefix="handy-keyboard-", dir="/tmp") as temp:
             verify(repo, evidence, Path(temp), simulator)
     finally:
         subprocess.run(["xcrun", "simctl", "shutdown", simulator], check=False)

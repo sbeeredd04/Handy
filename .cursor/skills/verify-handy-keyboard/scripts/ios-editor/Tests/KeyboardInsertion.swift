@@ -1,7 +1,7 @@
 import XCTest
 
 final class KeyboardInsertion: XCTestCase {
-    func testSystemKeyboardInsertsIntoExternalEditor() {
+    func testEnableHandyKeyboardInSettings() {
         continueAfterFailure = false
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         settings.launch()
@@ -26,11 +26,19 @@ final class KeyboardInsertion: XCTestCase {
             XCTAssertTrue(installed.waitForExistence(timeout: 5))
         }
 
-        let editor = XCUIApplication()
-        editor.launch()
+    }
+
+    func testSystemKeyboardInsertsIntoExternalEditor() {
+        continueAfterFailure = false
+        let editor = XCUIApplication(bundleIdentifier: "local.handy.verify.external-editor")
+        editor.activate()
         let field = editor.textFields["verification.editor"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
         let insert = editor.buttons["keyboard.insert"]
+        if !insert.exists && !editor.buttons["Next keyboard"].firstMatch.waitForExistence(timeout: 3) {
+            field.tap()
+        }
         for _ in 0..<5 {
             if insert.exists { break }
             let globe = editor.buttons["Next keyboard"].firstMatch
